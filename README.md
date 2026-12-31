@@ -32,4 +32,4 @@ npm run test:e2e
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium installation. The browser tests exercise touch, keyboard, and the ending paths at 360×640.
 
-The prototype uses placeholder artwork drawn in code. See [the project plan](docs/PLAN.md) for the milestones and device playtest targets.
+The prototype uses illustrated office scenes and Phaser combat effects. See [the project plan](docs/PLAN.md) for the milestones and device playtest targets.

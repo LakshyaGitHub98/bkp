@@ -16,12 +16,18 @@ function button(label: string, action: () => void, primary = false) {
 }
 
 function card(kicker: string, title: string, message: string, buttons: HTMLButtonElement[]) {
-  screen.innerHTML = '<div class="office"><div class="window-grid"></div><div class="light"></div><div class="desk"></div><div class="folder"></div></div><article class="card"><p class="eyebrow"></p><h1 tabindex="-1"></h1><p class="copy"></p><div class="actions"></div></article>'
+  screen.innerHTML = '<div class="office"></div><article class="card"><p class="eyebrow"></p><h1 tabindex="-1"></h1><p class="copy"></p><div class="actions"></div></article>'
   screen.querySelector('.eyebrow')!.textContent = kicker
   const heading = screen.querySelector('h1')!
   heading.textContent = title
   screen.querySelector('.copy')!.textContent = message
   screen.querySelector('.actions')!.append(...buttons)
+  if (title === "Corporate Kalesh") {
+    heading.closest("article")!.classList.add("home")
+    const accent = document.createElement("strong")
+    accent.textContent = "Kalesh"
+    heading.replaceChildren("Corporate ", accent)
+  }
   heading.focus()
 }
 

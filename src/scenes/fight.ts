@@ -55,8 +55,9 @@ export function mountFight(root: HTMLElement, meter: number, losses: number, fin
 
   function paint() {
     const remaining = Math.max(0, Math.ceil((combat.readyAt - combat.elapsed) / 1000))
+    const charged = heldSince !== undefined && combat.elapsed - heldSince >= balance.holdMs
     const display = [combat.playerHp, combat.bossHp, combat.meter, combat.phase, combat.warning,
-      combat.feedback, combat.blocking, combat.canAttack, combat.canSpecial, remaining, heldSince].join()
+      combat.feedback, combat.blocking, combat.canAttack, combat.canSpecial, remaining, charged, heldSince].join()
     if (display === previousDisplay) return
     previousDisplay = display
     player.textContent = String(playerHp.value = combat.playerHp)
@@ -65,17 +66,18 @@ export function mountFight(root: HTMLElement, meter: number, losses: number, fin
     const phaseText = strings.phases[combat.phase]!
     phase.textContent = phaseText.title
     cue.classList.toggle('warning', combat.warning)
-    let cueText = 'Watch for the boss’s next move.'
-    if (combat.warning) cueText = phaseText.tell
+    let cueText = 'Watch for the next attack.'
+    if (combat.warning) cueText = combat.blocking ? "Shield up · Keep holding" : "Block now · " + phaseText.attack
     else if (combat.feedback === 'hit') cueText = phaseText.attack + ' landed!'
     else if (combat.feedback) cueText = strings.feedback[combat.feedback]
     if (cue.textContent !== cueText) cue.textContent = cueText
     attack.setAttribute('aria-disabled', String(!combat.canAttack))
     block.setAttribute('aria-pressed', String(combat.blocking))
     special.setAttribute('aria-disabled', String(!combat.canSpecial))
-    if (heldSince !== undefined) recovery.textContent = 'Release to attack'
+    if (charged) recovery.textContent = "Smash ready · Release now!"
+    else if (heldSince !== undefined) recovery.textContent = 'Hold for smash · Release for slap'
     else if (remaining > 0) recovery.textContent = 'Attack ready in ' + remaining + 's'
-    else recovery.textContent = 'Hold Block when the boss winds up.'
+    else recovery.textContent = 'Tap for slap · Hold for smash'
   }
 
   function holdAttack() {
