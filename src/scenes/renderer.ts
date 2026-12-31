@@ -1,33 +1,46 @@
+// All joints reuse the same smooth, lit surface at different scales.
+const sphere: [number, number, number, number][] = []
+function point(segment: number, ring: number) {
+  const angle = segment * Math.PI / 6
+  const latitude = ring * Math.PI / 6
+  const dx = Math.cos(angle) * Math.cos(latitude)
+  const dz = Math.sin(angle) * Math.cos(latitude)
+  const dy = Math.sin(latitude)
+  sphere.push([dx, dy, dz, .93 + dy * .22 - dx * .22 + dz * .09])
+}
+for (let i = 0; i < 12; i++) {
+  for (let j = -3; j < 3; j++) {
+    if (j > -3) {
+      point(i, j)
+      point(i + 1, j)
+      point(i, j + 1)
+    }
+    if (j < 2) {
+      point(i + 1, j)
+      point(i + 1, j + 1)
+      point(i, j + 1)
+    }
+  }
+}
+
 // Each vertex carries a world position and a face colour with baked directional light.
 export class Mesh {
   vertices: number[] = []
-  oval(x: number, y: number, z: number, rx: number, ry: number, rz: number, color: number, yaw = 0) {
-    const segments = 10
-    const vertex = (angle: number, latitude: number) => {
-      const dx = Math.cos(angle) * Math.cos(latitude)
-      const dz = Math.sin(angle) * Math.cos(latitude)
-      const dy = Math.sin(latitude)
-      const light = .82 + dy * .24 - dx * .18
+  oval(x: number, y: number, z: number, rx: number, ry: number, rz: number, color: number, yaw = 0, pitch = 0) {
+    const cos = Math.cos(yaw)
+    const sin = Math.sin(yaw)
+    const up = Math.cos(pitch)
+    const forward = Math.sin(pitch)
+    const red = (color >> 16) / 255
+    const green = ((color >> 8) & 255) / 255
+    const blue = (color & 255) / 255
+    for (const [dx, dy, dz, light] of sphere) {
+      const height = dy * ry * up - dz * rz * forward
+      const depth = dz * rz * up + dy * ry * forward
       this.vertices.push(
-        x + dx * rx * Math.cos(yaw) + dz * rz * Math.sin(yaw),
-        y + dy * ry,
-        z + dz * rz * Math.cos(yaw) - dx * rx * Math.sin(yaw),
-        (color >> 16) * light / 255, ((color >> 8) & 255) * light / 255, (color & 255) * light / 255,
+        x + dx * rx * cos + depth * sin, y + height, z + depth * cos - dx * rx * sin,
+        red * light, green * light, blue * light,
       )
-    }
-    for (let i = 0; i < segments; i++) {
-      const a = i * 2 * Math.PI / segments
-      const b = (i + 1) * 2 * Math.PI / segments
-      for (let ring = -2; ring < 2; ring++) {
-        const low = ring * Math.PI / 4
-        const high = low + Math.PI / 4
-        vertex(a, low)
-        vertex(b, low)
-        vertex(a, high)
-        vertex(b, low)
-        vertex(b, high)
-        vertex(a, high)
-      }
     }
   }
 
@@ -64,6 +77,7 @@ attribute vec3 color;
 uniform vec3 pivot;
 uniform vec2 direction;
 uniform float aspect;
+uniform float closeup;
 varying vec3 tint;
 varying vec3 world;
 void main(){
@@ -75,6 +89,10 @@ void main(){
   float farZ=depth*.961-height*.276;
   // A three-metre near plane keeps walls behind the player out of the chase camera.
   gl_Position=vec4(1.45*lateral/aspect,1.45*(height*.961+depth*.276),farZ*1.078-6.24,farZ);
+  if (closeup > 0.) {
+    float distance = v.z + closeup;
+    gl_Position=vec4(1.95*v.x/aspect,1.95*v.y,distance*1.02-.21,distance);
+  }
   tint=mix(color,vec3(1.,.79,.59),smoothstep(10.,70.,farZ)*.69);
 }`
 const fragment = `
@@ -85,7 +103,8 @@ void main(){
   float band=fract((world.z+world.x*.38+world.y*.4)/4.);
   float sun=smoothstep(.08,.15,band)*(1.-smoothstep(.63,.7,band));
   vec3 shade=mix(vec3(.76,.87,.98),vec3(1.24,1.08,.91),sun);
-  gl_FragColor=vec4(tint*shade,1.);
+  float floorWeight=1.-smoothstep(.01,.15,world.y);
+  gl_FragColor=vec4(tint*mix(vec3(1.),shade,.16+.84*floorWeight),1.);
 }`
 
 export function renderer(canvas: HTMLCanvasElement, building: Mesh) {
@@ -113,6 +132,7 @@ export function renderer(canvas: HTMLCanvasElement, building: Mesh) {
   const color = gl.getAttribLocation(program, 'color')
   const pivot = gl.getUniformLocation(program, 'pivot')
   const direction = gl.getUniformLocation(program, 'direction')
+  const closeup = gl.getUniformLocation(program, 'closeup')
   const aspect = gl.getUniformLocation(program, 'aspect')
   gl.enableVertexAttribArray(position)
   gl.enableVertexAttribArray(color)
@@ -122,10 +142,10 @@ export function renderer(canvas: HTMLCanvasElement, building: Mesh) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(building.vertices), gl.STATIC_DRAW)
   const count = building.vertices.length / 6
   return {
-    draw(x: number, z: number, yaw: number, actors: Mesh) {
+    draw(x: number, z: number, yaw: number, actors: Mesh, zoom = 0, heightOffset = 0) {
       const scale = Math.min(1.5, devicePixelRatio)
-      const width = Math.round(canvas.clientWidth * scale)
-      const height = Math.round(canvas.clientHeight * scale)
+      const width = canvas.clientWidth ? Math.round(canvas.clientWidth * scale) : canvas.width
+      const height = canvas.clientHeight ? Math.round(canvas.clientHeight * scale) : canvas.height
       if (canvas.width !== width || canvas.height !== height) {
         canvas.width = width
         canvas.height = height
@@ -133,7 +153,8 @@ export function renderer(canvas: HTMLCanvasElement, building: Mesh) {
       gl.viewport(0, 0, width, height)
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
       gl.uniform1f(aspect, width / height)
-      gl.uniform3f(pivot, x, 0, z)
+      gl.uniform1f(closeup, zoom)
+      gl.uniform3f(pivot, x, heightOffset, z)
       gl.uniform2f(direction, Math.sin(yaw), Math.cos(yaw))
       for (const buffer of [fixed, moving]) {
         gl.bindBuffer(gl.ARRAY_BUFFER, buffer)

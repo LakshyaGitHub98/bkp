@@ -45,3 +45,15 @@ it('lets each pantry serve one shield that absorbs a chair hit', () => {
   rush.step(.01, 0, 1, true)
   expect(rush.z).toBeGreaterThan(10)
 })
+
+it('can walk away from the boss and finish side missions before entering', () => {
+  const state = new Rush(false)
+  state.collected = files.length
+  state.x = cabin.x
+  state.z = cabin.z
+  state.step(.01, 0, 0, false)
+  expect(state.atCabin).toBe(true)
+  for (let frame = 0; frame < 30; frame++) state.step(.02, 0, -1, false)
+  expect(state.atCabin).toBe(false)
+  expect(state.finished).toBe(false)
+})

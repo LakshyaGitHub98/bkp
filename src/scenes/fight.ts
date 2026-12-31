@@ -1,4 +1,4 @@
-import { effect, say } from '../services/audio'
+import { effect, announce } from '../services/audio'
 import balance from '../content/balance.json'
 import strings from '../content/strings.hi.json'
 import { Combat, type Outcome } from '../core/combat'
@@ -55,14 +55,11 @@ export function mountFight(root: HTMLElement, meter: number, losses: number, fin
   let previousDisplay = ''
 
   let lastSignal = 0
-  let warned = false
   function paint() {
-    if (combat.warning && !warned) say('boss', 3 + combat.phase)
-    warned = combat.warning
     if (combat.feedback && combat.feedbackUntil !== lastSignal) {
       lastSignal = combat.feedbackUntil
       effect(combat.feedback)
-      if (combat.feedback === 'special') say('hero', 5)
+      if (combat.feedback === 'special') announce('combo')
     }
     const remaining = Math.max(0, Math.ceil((combat.readyAt - combat.elapsed) / 100) / 10)
     const charged = heldSince !== undefined && combat.elapsed - heldSince >= balance.holdMs

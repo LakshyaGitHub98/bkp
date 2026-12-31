@@ -1,4 +1,7 @@
-import { effect, say } from '../services/audio'
+import { conversation } from './conversation'
+import { Errands, staff } from '../core/errands'
+import copy from '../content/office.json'
+import { effect } from '../services/audio'
 import lines from '../content/banter.json'
 import { counters, desks, files, Rush } from '../core/rush'
 import { actors, building } from './office'
@@ -10,11 +13,11 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
  <div class="mission"><button aria-label="Exit office">×</button><div><b></b><small></small></div><span>↑</span></div>
  <div class="subtitles" role="status"></div><canvas class="map" width="138" height="240" aria-label="Office map"></canvas><div class="marker"></div>
  <div class="stick" aria-label="Move"><i></i></div>
- <button class="chai" hidden>Chai · F</button><button class="sprint">Sprint</button>
+ <button class="meet" hidden>Boss · B</button><button class="talk" hidden></button><button class="chai" hidden>Chai · F</button><button class="sprint">Sprint</button>
  <div class="help">WASD · Q/E to turn · Shift to sprint</div></div>`
   const view = root.querySelector<HTMLElement>('.rush')!
   const canvas = view.querySelector('canvas')!
-  const state = new Rush()
+  const state = new Rush(false)
   const scene = renderer(canvas, building())
   const title = view.querySelector('b')!
   const note = view.querySelector('small')!
@@ -24,7 +27,31 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
   const knob = view.querySelector('i')!
   const sprint = view.querySelector<HTMLButtonElement>('.sprint')!
   const chai = view.querySelector<HTMLButtonElement>('.chai')!
+  const tasks = new Errands()
+  const meet = view.querySelector<HTMLButtonElement>('.meet')!
+  meet.onclick = () => close(finish)
+  const talk = view.querySelector<HTMLButtonElement>('.talk')!
+  let paused = false
+  function speak() {
+    const index = tasks.nearby(state.x, state.z)
+    if (paused || index < 0) return
+    paused = true
+    keys.clear()
+    running = false
+    resetStick()
+    conversation(view, tasks, index, state.time, () => {
+      paused = false
+      previous = performance.now()
+      talk.focus()
+    })
+  }
+  talk.onclick = speak
   function takeChai() {
+    if (tasks.active.has(2) && !tasks.tea && state.nearPantry) {
+      tasks.tea = true
+      effect('grab')
+      return
+    }
     if (state.shield || !state.takeChai()) return
     effect('grab')
     chai.hidden = true
@@ -37,7 +64,6 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
   const caption = view.querySelector<HTMLElement>('.subtitles')!
   let hideAt = 0
   function react(role: 'friend' | 'hero', index: number) {
-    say(role, index)
     caption.textContent = lines[role][index]!
     hideAt = state.time + 3.8
   }
@@ -58,6 +84,9 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
   window.addEventListener(
     'keydown',
     (e) => {
+      if (paused) return
+      if (e.code === 'KeyB' && state.atCabin) return close(finish)
+      if (e.code === 'KeyT' && !e.repeat) return speak()
       if (e.key === 'Escape') return close(exit)
       if (e.key.startsWith('Arrow')) e.preventDefault()
       if (e.code === 'KeyF' && !e.repeat) takeChai()
@@ -115,6 +144,10 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
   const down = (...codes: string[]) => Number(codes.some((code) => keys.has(code)))
   function tick(now: number) {
     // The first frame timestamp can precede scene setup in the same paint cycle.
+    if (paused) {
+      frame = requestAnimationFrame(tick)
+      return
+    }
     const dt = Math.max(0, Math.min(0.08, (now - previous) / 1000))
     previous = now
     state.yaw += (down('KeyE') - down('KeyQ')) * dt * 2.5
@@ -124,6 +157,10 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
     const oldCount = state.collected
     const wasHit = state.delay > 0
     state.step(dt, dx, dz, running || keys.has('ShiftLeft') || keys.has('ShiftRight'))
+    const worker = tasks.nearby(state.x, state.z)
+    talk.hidden = worker < 0
+    if (worker >= 0) talk.textContent = copy.people[worker]!.name + ' · T'
+    tasks.tick(state.time, state.x, state.z)
     if (oldCount !== state.collected) {
       effect('grab')
       react('friend', state.collected + 1)
@@ -132,10 +169,11 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
       react('hero', 4)
     } else if (Math.floor(oldGait / Math.PI) !== Math.floor(state.gait / Math.PI)) effect('step')
     if (state.time > hideAt) caption.textContent = ''
-    chai.hidden = state.nearestCounter < 0 || state.shield
-    drawMap(map, state)
-    if (state.finished) return close(finish)
-    scene.draw(state.x, state.z, state.yaw, actors(state, state.gait !== oldGait))
+    const serving = tasks.active.has(2) && !tasks.tea && state.nearPantry
+    chai.hidden = !serving && (state.nearestCounter < 0 || state.shield)
+    drawMap(map, state, tasks)
+    meet.hidden = !state.atCabin
+    scene.draw(state.x, state.z, state.yaw, actors(state, state.gait !== oldGait, tasks.checkpoint))
     const angle = Math.atan2(state.target.x - state.x, state.target.z - state.z) - state.yaw
     arrow.style.transform = 'rotate(' + angle + 'rad)'
     const goal =
@@ -144,8 +182,8 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
         : 'Collect files · ' + state.collected + '/' + files.length
     title.textContent = goal
     note.textContent =
-      state.delay > 0.9 ? 'Chair hit!' : state.shield ? 'Chai shield · 1 hit'
-        : state.boost ? 'Speed boost!' : 'Mint dots · Chai shield'
+      state.delay > 0.9 ? 'Chair hit!' : state.shield && !tasks.active.size ? 'Chai shield · 1 hit'
+        : tasks.hint(state.time)
     marker.textContent = Math.ceil(state.distance) + ' m'
     const lateral = Math.sin(angle) * state.distance
     const depth = Math.cos(angle) * state.distance + 4.2
@@ -159,7 +197,7 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
   frame = requestAnimationFrame(tick)
 }
 
-function drawMap(ctx: CanvasRenderingContext2D, state: Rush) {
+function drawMap(ctx: CanvasRenderingContext2D, state: Rush, tasks: Errands) {
   ctx.clearRect(0, 0, 138, 240)
   ctx.save()
   ctx.translate(69, 224)
@@ -169,6 +207,16 @@ function drawMap(ctx: CanvasRenderingContext2D, state: Rush) {
   ctx.fillStyle = '#51ffe5'
   for (const [i, { x, z }] of counters.entries()) {
     if (!state.visited.has(i)) ctx.fillRect(x - 1, z - 1, 2, 2)
+  }
+  for (const [i, person] of staff.entries()) {
+    ctx.fillStyle = tasks.done.has(i) ? '#91a1a4' : '#64adff'
+    ctx.beginPath()
+    ctx.arc(person.x, person.z, 1.12, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  if (tasks.checkpoint) {
+    ctx.fillStyle = '#ff72de'
+    ctx.fillRect(tasks.checkpoint.x - 1, tasks.checkpoint.z - 1, 2, 2)
   }
   ctx.fillStyle = '#ff6451'
   for (const { x, z } of state.chairs) ctx.fillRect(x - .7, z - .7, 1.4, 1.4)

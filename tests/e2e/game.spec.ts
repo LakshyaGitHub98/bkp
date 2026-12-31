@@ -100,15 +100,15 @@ test('office rush supports pointer movement, turning and exit', async ({ page })
   await expect(page.getByRole('button', { name: /Office rush/ })).toBeVisible()
 })
 
-test('starts voice and music after a gesture and mutes both', async ({ page }) => {
+test('starts the announcer and office ambience after a gesture and mutes both', async ({ page }) => {
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
       this.addEventListener('playing', () => {
-        document.body.dataset[this.loop ? 'music' : 'voice'] = 'playing'
+        document.body.dataset[this.loop ? 'ambience' : 'voice'] = 'playing'
       })
       this.addEventListener('pause', () => {
-        document.body.dataset[this.loop ? 'music' : 'voice'] = 'paused'
+        document.body.dataset[this.loop ? 'ambience' : 'voice'] = 'paused'
       })
       return play.call(this)
     }
@@ -116,9 +116,26 @@ test('starts voice and music after a gesture and mutes both', async ({ page }) =
   await page.goto('/')
   const body = page.locator('body')
   await page.getByRole('button', { name: 'Start shift' }).click()
-  await expect(body).toHaveAttribute('data-music', 'playing')
+  await expect(body).toHaveAttribute('data-ambience', 'playing')
   await expect(body).toHaveAttribute('data-voice', 'playing')
   await page.getByRole('button', { name: 'Sound on' }).click()
-  await expect(body).toHaveAttribute('data-music', 'paused')
+  await expect(body).toHaveAttribute('data-ambience', 'paused')
   await expect(body).toHaveAttribute('data-voice', 'paused')
+})
+
+test('talk to Meera, take the printer task and return to roaming', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Office rush/ }).click()
+  await expect(page.locator('.marker')).toHaveText('9 m')
+  await page.keyboard.down('a')
+  await expect(page.locator('.talk')).toBeVisible()
+  await page.keyboard.up('a')
+  await page.keyboard.press('t')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading')).toHaveText('Meera')
+  await dialog.getByRole('button', { name: 'Theek hai' }).click()
+  await expect(dialog).toHaveCount(0)
+  await expect(page.locator('.mission small')).toContainText('Aman')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /Office rush/ })).toBeVisible()
 })

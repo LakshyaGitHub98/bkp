@@ -1,0 +1,50 @@
+{
+  "people": [
+    {
+      "name": "Meera",
+      "role": "Operations",
+      "intro": "Printer ne phir resign kar diya. IT se reset code le aao, meri salary slip andar hai!",
+      "task": "Aman se reset code lo",
+      "reply": "IT ka number bhi printer pe chipka hai. Kya planning hai!",
+      "done": "Ho gaya! Salary dekh kar lagta hai printer hi sahi tha."
+    },
+    {
+      "name": "Aman",
+      "role": "IT desk",
+      "intro": "Ek security check. Reply All kab karna chahiye?",
+      "answers": [
+        "Birthday pe poori company ko",
+        "Jab sabko sach mein zaroorat ho"
+      ],
+      "wrong": "Inbox bhar gaya. Ek aur try?",
+      "done": "Bilkul. Printer ka code 404 hai. Meera ko bata dena."
+    },
+    {
+      "name": "Kabir",
+      "role": "Accounts",
+      "intro": "Ek chai milegi? Agli meeting se pehle le aao. Warna phir thandi appraisal, thandi chai.",
+      "task": "Pantry se chai lo",
+      "reply": "Cup pe mera naam likhna. Yahan toh credit bhi chori ho jaata hai.",
+      "done": "Garam chai! Ab main budget mein biscuit bhi daalunga."
+    },
+    {
+      "name": "Tara",
+      "role": "Design",
+      "intro": "Teen files jaldi se uthao. Client ko kal chahiye thi. Kal!",
+      "task": "3 files · 45 seconds",
+      "reply": "Deadline aa gayi. Client ka feedback abhi raaste mein hai.",
+      "done": "Amazing. Client ne ab pehla version hi maang liya."
+    }
+  ],
+  "accept": "Theek hai",
+  "leave": "Baad mein",
+  "back": "Waapas",
+  "returnCode": "Meera ko code do",
+  "returnTea": "Kabir ko chai do",
+  "returnRace": "Tara se milo",
+  "expired": "Time up · Tara se phir milo",
+  "complete": "Kaam ho gaya",
+  "talk": "Baat karo",
+  "guide": "Blue dots · Talk to coworkers",
+  "doneAll": "Sab kaam ho gaye!"
+}

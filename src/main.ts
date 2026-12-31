@@ -1,4 +1,5 @@
-import { unlock, mute, quiet, say, effect } from './services/audio'
+import { portrait } from './scenes/portrait'
+import { unlock, mute, quiet, announce, effect } from './services/audio'
 
 const sound = document.createElement('button')
 sound.className = 'sound'
@@ -33,7 +34,11 @@ function button(label: string, action: () => void, primary = false) {
   return control
 }
 
+let dispose: (() => void) | undefined
+
 function card(kicker: string, title: string, message: string, buttons: HTMLButtonElement[]) {
+  dispose?.()
+  dispose = undefined
   screen.innerHTML = '<div class="office"></div><article class="card"><p class="eyebrow"></p><h1 tabindex="-1"></h1><p class="copy"></p><div class="actions"></div></article>'
   screen.querySelector('.eyebrow')!.textContent = kicker
   const heading = screen.querySelector('h1')!
@@ -46,19 +51,24 @@ function card(kicker: string, title: string, message: string, buttons: HTMLButto
     accent.textContent = "Kalesh"
     heading.replaceChildren("Corporate ", accent)
   }
+  if (['Boss', 'Colleague', 'You'].includes(title)) {
+    const face = document.createElement('canvas')
+    face.className = 'speaker-face'
+    screen.prepend(face)
+    dispose = portrait(face, title === 'Boss' ? 1 : title === 'Colleague' ? 2 : 0)
+  }
+  if (kicker === 'Ending') screen.querySelector('article')!.classList.add('result')
   heading.focus()
 }
 
 function show(id: string) {
   quiet()
   const node = getNode(id)
-  const dialogue: Record<string, ['boss' | 'hero' | 'friend', number]> = {
-    standup: ['boss', 0], sheet: ['friend', 0], 'reply-all': ['boss', 1],
-    fired: ['boss', 2], confront: ['hero', 0], ending_walk: ['hero', 1],
-    ending_win: ['hero', 2], ending_lose: ['hero', 3],
-  }
-  const line = dialogue[id]
-  if (line) say(...line)
+  if (id === startNode) announce('begin')
+  if (id === 'fight') announce('fight')
+  if (id === 'ending_win') announce('you_win')
+  if (id === 'ending_lose') announce('game_over')
+  if (id === 'ending_walk') effect('exit')
   if (id === startNode) startingMeter = 0
   switch (node.kind) {
     case 'line':
@@ -89,6 +99,7 @@ function show(id: string) {
 }
 
 function rush() {
+  announce('begin')
   card('Office rush', 'Loading office…', '', [])
   void import('./scenes/rush').then(({startRush}) => startRush(screen, () => {
     startingMeter = 0

@@ -13,16 +13,28 @@ export const cabin = { x: 1, z: 46 }
 export const bounds = { left: -11, right: 11, back: -2, front: 47 }
 
 export class Rush {
+  constructor(private readonly autoEnter = true) {}
+
+  get atCabin() {
+    return this.collected === files.length && this.distance < 1.22
+  }
+
   x = 0
   z = 0
   yaw = 0
   gait = 0
+  pace = 0
+  facing = 0
   time = 0
   collected = 0
   delay = 0
   boost = 0
   finished = false
   readonly visited = new Set<number>()
+  get nearPantry() {
+    return counters.some(person => Math.hypot(this.x - person.x, this.z - person.z) <= 2.65)
+  }
+
   get nearestCounter() {
     return counters.findIndex(({ x, z }, i) =>
       !this.visited.has(i) && Math.hypot(this.x - x, this.z - z) <= 2.65)
@@ -66,7 +78,13 @@ export class Rush {
     const oldZ = this.z
     if (!blocked(x, this.z)) this.x = x
     if (!blocked(this.x, z)) this.z = z
-    this.gait += Math.hypot(oldX - this.x, oldZ - this.z) * 2.7
+    const travel = Math.hypot(oldX - this.x, oldZ - this.z)
+    this.pace = speed > 5 ? 2 : 1
+    this.gait += travel * (this.pace === 2 ? 2.8 : 4.1)
+    if (travel > .00001) {
+      const turn = Math.atan2(this.x - oldX, this.z - oldZ) - this.facing
+      this.facing += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, dt * 14)
+    }
     if (!this.delay && this.chairs.some((c) => Math.hypot(c.x - this.x, c.z - this.z) < 0.86)) {
       if (this.shield) {
         this.shield = false
@@ -80,7 +98,7 @@ export class Rush {
       if (this.collected < files.length) {
         this.collected++
         this.boost = 1.5
-      } else this.finished = true
+      } else if (this.autoEnter) this.finished = true
     }
   }
 }

@@ -4,7 +4,7 @@ A mobile-first Hinglish arcade satire. An office shift ends with a choice to wal
 
 Choose **Office rush · 3D** to navigate the office in WebGL. Collect five gold files in order, dodge rolling chairs and reach the boss. Use WASD or the joystick to move, Q/E or horizontal drag to turn, and Shift or Sprint to run. Each file gives a short speed boost. Press Escape or tap × to exit.
 
-The first action starts the original music and Hindi voice track. Use the sound toggle to mute. Follow the gold dot on the minimap and avoid the red chairs.
+Blue markers are employees. Approach one, tap their name or press T. Meera needs an IT code, Aman runs a mail quiz, Kabir wants tea from a mint counter (F), and Tara has a timed pink file route. Gold files lead to the boss. Press B or tap Boss at the cabin when ready to leave free roam. The optional missions can be played in any order. Recorded ambience and announcements start on the first action. Dialogue appears as subtitles.
 
 ## Run locally
 
