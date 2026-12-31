@@ -206,3 +206,35 @@ body:has(.rush) .screen { min-height: 100dvh; }
  .help { font-size: 0; }
  .help::after { content: "Joystick to move · Drag to turn"; font-size: 13px; }
 }
+
+.sound {
+  position: fixed; right: 12px; top: 12px; z-index: 4; min-height: 44px;
+  font-size: 13px; background: #0a1c29df; border-radius: 24px;
+}
+body:has(.rush) .sound { top: 90px; }
+body:has(.fight) .sound { top: auto; bottom: 4px; min-height: 32px; }
+.rush .map {
+  position: absolute; top: 92px; left: 12px; width: 69px; height: 120px;
+  background: #071522c9; border: 1px solid #ffffff66; border-radius: 10px;
+  pointer-events: none;
+}
+.subtitles {
+  position: absolute; bottom: 195px; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 85%; background: #081018e6; padding: 8px 16px;
+  text-align: center; font-size: 18px; font-weight: bold; border-radius: 8px;
+  pointer-events: none; color: #fff0ae;
+}
+.subtitles:empty { display: none; }
+@media (min-width: 760px) {
+  .rush .map { width: 104px; height: 180px; top: 22px; left: 24px; }
+  .subtitles { bottom: 85px; }
+}
+@media (max-height: 430px) {
+  .rush .map { display:none; }
+  .subtitles { bottom: 58px; max-width: 43%; font-size: 14px; }
+}
+
+.chai {
+  position: absolute; right: 6%; bottom: 156px; background: var(--mint);
+  color: #092126; border-radius: 24px; padding-inline: 18px;
+}

@@ -1,6 +1,7 @@
 export const desks = [5, 12, 19, 26, 33, 40].flatMap((z, index) =>
   [-8, 8, index % 2 ? -2 : 2].map((x) => ({ x, z })),
 )
+export const counters = [3, 17, 31, 44].map((z, i) => ({ x: i % 2 ? -8 : 8, z }))
 export const files = [
   { x: -1, z: 8 },
   { x: 2, z: 15 },
@@ -21,6 +22,22 @@ export class Rush {
   delay = 0
   boost = 0
   finished = false
+  readonly visited = new Set<number>()
+  get nearestCounter() {
+    return counters.findIndex(({ x, z }, i) =>
+      !this.visited.has(i) && Math.hypot(this.x - x, this.z - z) <= 2.65)
+  }
+
+  takeChai() {
+    const index = this.nearestCounter
+    if (index < 0 || this.finished) return false
+    this.visited.add(index)
+    this.delay = 0
+    this.shield = true
+    return true
+  }
+
+  shield = false
   get target() {
     return files[this.collected] ?? cabin
   }
@@ -41,6 +58,7 @@ export class Rush {
     const dx = stride * (side * Math.cos(this.yaw) + forward * Math.sin(this.yaw))
     const dz = stride * (forward * Math.cos(this.yaw) - side * Math.sin(this.yaw))
     const blocked = (x: number, z: number) =>
+      counters.some((d) => Math.abs(x - d.x) < 1.85 && Math.abs(z - d.z) < .88) ||
       desks.some((d) => Math.abs(x - d.x) < 2.36 && Math.abs(z - d.z) < 1.22)
     const x = Math.max(bounds.left, Math.min(bounds.right, this.x + dx))
     const z = Math.max(bounds.back, Math.min(bounds.front, this.z + dz))
@@ -50,8 +68,13 @@ export class Rush {
     if (!blocked(this.x, z)) this.z = z
     this.gait += Math.hypot(oldX - this.x, oldZ - this.z) * 2.7
     if (!this.delay && this.chairs.some((c) => Math.hypot(c.x - this.x, c.z - this.z) < 0.86)) {
-      this.delay = 1.5
-      this.boost = 0
+      if (this.shield) {
+        this.shield = false
+        this.delay = .85
+      } else {
+        this.delay = 1.5
+        this.boost = 0
+      }
     }
     if (this.distance < 1.22) {
       if (this.collected < files.length) {

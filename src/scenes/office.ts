@@ -1,4 +1,4 @@
-import { cabin, desks, files, type Rush } from '../core/rush'
+import { cabin, counters, desks, files, type Rush } from '../core/rush'
 import { Mesh } from './renderer'
 
 export function building() {
@@ -75,11 +75,32 @@ export function building() {
   box(0, 1, 48, 5, 2, 0.35, 0x9e5538)
   box(0, 2, 48, 5.25, 0.15, 0.65, 0xffad39)
   for (const x of [-2, 2]) box(x, 2.7, 48, 0.2, 5.4, 0.2, 0xffcb41)
+  // Colour-coded neighbourhoods, each with a distinct break area.
+  for (const [index, { x, z }] of counters.entries()) {
+    const accent = [0x12aaa9, 0xff794e, 0x755cbe, 0xebb637][index]!
+    for (const side of [-1, 1]) {
+      box(8 * side, 4.6, z, 8, .5, .3, accent)
+      box(11.8 * side, 2.3, z, .35, 4.6, .4, accent)
+      box(8 * side, .02, z, 6, .03, 1.6, accent)
+    }
+    box(x, .58, z, 2.8, 1.15, .9, 0x26394d)
+    box(x, 1.2, z, 3, .1, 1, 0xffcd92)
+    box(x, 1.65, z, 1.05, .85, .66, accent)
+    box(x, 1.63, z - .36, .81, .58, .06, 0x172430)
+    box(x, 1.45, z - .48, .22, .26, .2, 0xfff8d8)
+    for (const side of [-1, 1]) {
+      box(x + side * .92, 1.43, z, .42, .38, .4, 0xf5eed4)
+    }
+  }
+  for (const [i, desk] of desks.entries()) {
+    if (Math.abs(desk.x) < 5) continue
+    employee(mesh, desk.x + .8, desk.z - 1.2, .14, 0, false, i)
+  }
   return mesh
 }
 
-function employee(mesh: Mesh, x: number, z: number, yaw: number, walk: number, boss = false) {
-  const shirt = boss ? 0x323446 : 0x11a5a7
+function employee(mesh: Mesh, x: number, z: number, yaw: number, walk: number, boss = false, colleague = -1) {
+  const shirt = boss ? 0x323446 : [0xab4267, 0x4782c4, 0xb37a30, 0x747cbd][colleague % 4] ?? 0x11a5a7
   const skin = 0xd68a58
   const box = (
     u: number,
@@ -114,13 +135,22 @@ function employee(mesh: Mesh, x: number, z: number, yaw: number, walk: number, b
   }
   box(0, 1.1 + bounce, 0, 0.69, 0.75, 0.45, shirt)
   box(0, 0.79 + bounce, 0, 0.68, 0.09, 0.46, 0x252632)
-  box(0, 1.69 + bounce, 0, 0.54, 0.54, 0.52, skin)
+  mesh.oval(x, 1.72 + bounce, z, .32, .37, .31, skin, yaw)
+  mesh.oval(x, 1.95 + bounce, z, .35, .23, .34, boss ? 0x514859 : 0x252031, yaw)
+  box(0, 1.61 + bounce, .29, .15, .035, .025, 0x682e25)
+  box(0, 1.69 + bounce, .31, .07, .08, .06, 0xbd693e)
+  for (const side of [-1, 1]) {
+    box(side * .12, 1.79 + bounce, .29, .115, .03, .03, 0x302539)
+    box(side * .12, 1.72 + bounce, .29, .1, .075, .04, 0xfff9eb)
+    box(side * .12, 1.72 + bounce, .315, .045, .065, .02, 0x141924)
+  }
+  if (boss) box(0, 1.64 + bounce, .316, .25, .055, .04, 0x37263a)
   box(0, 1.95 + bounce, 0, 0.62, 0.23, 0.59, boss ? 0x58555c : 0x252031)
   box(0, 1.82 + bounce, -0.206, 0.6, 0.34, 0.2, 0x252031)
   box(0, 1.43 + bounce, 0, 0.49, 0.08, 0.49, 0xff6926)
   for (const s of [-1, 1]) box(s * 0.12, 1.72 + bounce, 0.27, 0.085, 0.07, 0.03, 0x19232e)
   box(0, 1.21 + bounce, 0.25, 0.09, 0.4, 0.04, 0xff6926)
-  if (!boss) {
+  if (!boss && colleague < 0) {
     box(0, 1.13 + bounce, -0.29, 0.55, 0.61, 0.2, 0x19283e)
     box(0, 1.24 + bounce, -0.4, 0.55, 0.24, 0.06, 0x90502f)
     box(0, 1.16 + bounce, -0.44, 0.11, 0.1, 0.04, 0xffbb47)
@@ -130,7 +160,7 @@ function employee(mesh: Mesh, x: number, z: number, yaw: number, walk: number, b
     }
     box(-0.08, 2.06 + bounce, 0.02, 0.42, 0.095, 0.46, 0x302739)
   }
-  if (!boss) box(0.49, 0.74 + bounce, -walk * 0.28, 0.09, 0.39, 0.5, 0xffb222, walk * 0.5)
+  if (!boss && colleague < 0) box(0.49, 0.74 + bounce, -walk * 0.28, 0.09, 0.39, 0.5, 0xffb222, walk * 0.5)
 }
 
 export function actors(state: Rush, walking: boolean) {

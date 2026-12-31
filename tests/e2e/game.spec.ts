@@ -84,6 +84,8 @@ test('office rush supports pointer movement, turning and exit', async ({ page })
   await page.getByRole('button', { name: /Office rush/ }).click()
   const stick = page.getByLabel('Move', { exact: true })
   await expect(stick).toBeVisible({ timeout: 15000 })
+  await expect(page.locator('.marker')).toHaveText('9 m')
+  await expect(page.locator('.subtitles')).toContainText('फाइलें')
   const box = (await stick.boundingBox())!
   await page.mouse.move(box.x + box.width / 2 - 6, box.y + 12)
   await page.mouse.down()
@@ -96,4 +98,27 @@ test('office rush supports pointer movement, turning and exit', async ({ page })
   await page.keyboard.up('e')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('button', { name: /Office rush/ })).toBeVisible()
+})
+
+test('starts voice and music after a gesture and mutes both', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      this.addEventListener('playing', () => {
+        document.body.dataset[this.loop ? 'music' : 'voice'] = 'playing'
+      })
+      this.addEventListener('pause', () => {
+        document.body.dataset[this.loop ? 'music' : 'voice'] = 'paused'
+      })
+      return play.call(this)
+    }
+  })
+  await page.goto('/')
+  const body = page.locator('body')
+  await page.getByRole('button', { name: 'Start shift' }).click()
+  await expect(body).toHaveAttribute('data-music', 'playing')
+  await expect(body).toHaveAttribute('data-voice', 'playing')
+  await page.getByRole('button', { name: 'Sound on' }).click()
+  await expect(body).toHaveAttribute('data-music', 'paused')
+  await expect(body).toHaveAttribute('data-voice', 'paused')
 })

@@ -1,3 +1,17 @@
+import { unlock, mute, quiet, say, effect } from './services/audio'
+
+const sound = document.createElement('button')
+sound.className = 'sound'
+sound.textContent = 'Sound on'
+sound.onclick = () => {
+  const off = mute()
+  sound.textContent = off ? 'Sound off' : 'Sound on'
+  sound.setAttribute('aria-pressed', String(!off))
+}
+document.body.append(sound)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) quiet()
+})
 import './style.css'
 import { getNode, startNode } from './core/story'
 import { loadLosses, saveLosses } from './services/save'
@@ -11,7 +25,11 @@ function button(label: string, action: () => void, primary = false) {
   control.type = 'button'
   control.textContent = label
   if (primary) control.className = 'primary'
-  control.addEventListener('click', action)
+  control.addEventListener('click', () => {
+    unlock()
+    effect('click')
+    action()
+  })
   return control
 }
 
@@ -32,7 +50,15 @@ function card(kicker: string, title: string, message: string, buttons: HTMLButto
 }
 
 function show(id: string) {
+  quiet()
   const node = getNode(id)
+  const dialogue: Record<string, ['boss' | 'hero' | 'friend', number]> = {
+    standup: ['boss', 0], sheet: ['friend', 0], 'reply-all': ['boss', 1],
+    fired: ['boss', 2], confront: ['hero', 0], ending_walk: ['hero', 1],
+    ending_win: ['hero', 2], ending_lose: ['hero', 3],
+  }
+  const line = dialogue[id]
+  if (line) say(...line)
   if (id === startNode) startingMeter = 0
   switch (node.kind) {
     case 'line':
@@ -74,6 +100,7 @@ function rush() {
 }
 
 function home() {
+  quiet()
   card('The office opens at 9', 'Corporate Kalesh', 'Jo office mein nahi bol paaye, yahan bol do.', [
     button('Office rush · 3D', rush, true),
     button('Start shift', () => show(startNode)),

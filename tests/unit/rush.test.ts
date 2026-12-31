@@ -23,3 +23,25 @@ it('blocks movement through desks and slows the runner after a chair hit', () =>
   rush.step(0.01, 0, 0, false)
   expect(rush.delay).toBeGreaterThan(0)
 })
+
+it('keeps the player outside the coffee counter', () => {
+  const rush = new Rush()
+  rush.x = 8
+  for (let frame = 0; frame < 60; frame++) rush.step(1 / 60, 0, 1, true)
+  expect(rush.z).toBeLessThan(2.2)
+})
+
+it('lets each pantry serve one shield that absorbs a chair hit', () => {
+  const rush = new Rush()
+  expect(rush.takeChai()).toBe(false)
+  rush.x = 8
+  rush.z = 1.5
+  expect(rush.takeChai()).toBe(true)
+  expect(rush.takeChai()).toBe(false)
+  rush.x = 0
+  rush.z = 10
+  rush.step(.01, 0, 0, false)
+  expect(rush.shield).toBe(false)
+  rush.step(.01, 0, 1, true)
+  expect(rush.z).toBeGreaterThan(10)
+})

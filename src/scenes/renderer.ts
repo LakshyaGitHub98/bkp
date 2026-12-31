@@ -1,6 +1,36 @@
 // Each vertex carries a world position and a face colour with baked directional light.
 export class Mesh {
   vertices: number[] = []
+  oval(x: number, y: number, z: number, rx: number, ry: number, rz: number, color: number, yaw = 0) {
+    const segments = 10
+    const vertex = (angle: number, latitude: number) => {
+      const dx = Math.cos(angle) * Math.cos(latitude)
+      const dz = Math.sin(angle) * Math.cos(latitude)
+      const dy = Math.sin(latitude)
+      const light = .82 + dy * .24 - dx * .18
+      this.vertices.push(
+        x + dx * rx * Math.cos(yaw) + dz * rz * Math.sin(yaw),
+        y + dy * ry,
+        z + dz * rz * Math.cos(yaw) - dx * rx * Math.sin(yaw),
+        (color >> 16) * light / 255, ((color >> 8) & 255) * light / 255, (color & 255) * light / 255,
+      )
+    }
+    for (let i = 0; i < segments; i++) {
+      const a = i * 2 * Math.PI / segments
+      const b = (i + 1) * 2 * Math.PI / segments
+      for (let ring = -2; ring < 2; ring++) {
+        const low = ring * Math.PI / 4
+        const high = low + Math.PI / 4
+        vertex(a, low)
+        vertex(b, low)
+        vertex(a, high)
+        vertex(b, low)
+        vertex(b, high)
+        vertex(a, high)
+      }
+    }
+  }
+
   box(x: number, y: number, z: number, w: number, h: number, d: number, color: number, yaw = 0, tilt = 0) {
     const points = Array.from({ length: 8 }, (_, i) => {
       const dx = i & 1 ? w / 2 : -w / 2
