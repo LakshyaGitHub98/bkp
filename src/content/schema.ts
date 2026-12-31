@@ -13,6 +13,8 @@ export const balanceSchema = z.object({
   hold: attack,
   special: attack.omit({ meter: true }),
   holdMs: positive,
+  perfectBlockMs: positive,
+  perfectBlockMeter: positive,
   blockDamageMultiplier: fraction,
   meterOnBlock: positive,
   meterOnHit: positive,

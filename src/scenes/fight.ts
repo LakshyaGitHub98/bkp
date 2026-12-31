@@ -54,7 +54,7 @@ export function mountFight(root: HTMLElement, meter: number, losses: number, fin
   let previousDisplay = ''
 
   function paint() {
-    const remaining = Math.max(0, Math.ceil((combat.readyAt - combat.elapsed) / 1000))
+    const remaining = Math.max(0, Math.ceil((combat.readyAt - combat.elapsed) / 100) / 10)
     const charged = heldSince !== undefined && combat.elapsed - heldSince >= balance.holdMs
     const display = [combat.playerHp, combat.bossHp, combat.meter, combat.phase, combat.warning,
       combat.feedback, combat.blocking, combat.canAttack, combat.canSpecial, remaining, charged, heldSince].join()
@@ -66,8 +66,9 @@ export function mountFight(root: HTMLElement, meter: number, losses: number, fin
     const phaseText = strings.phases[combat.phase]!
     phase.textContent = phaseText.title
     cue.classList.toggle('warning', combat.warning)
-    let cueText = 'Watch for the next attack.'
+    let cueText = 'Time a late block for zero damage.'
     if (combat.warning) cueText = combat.blocking ? "Shield up · Keep holding" : "Block now · " + phaseText.attack
+    else if (combat.feedback === "block" && combat.perfectBlock) cueText = "Perfect block! +" + balance.perfectBlockMeter + "% meter"
     else if (combat.feedback === 'hit') cueText = phaseText.attack + ' landed!'
     else if (combat.feedback) cueText = strings.feedback[combat.feedback]
     if (cue.textContent !== cueText) cue.textContent = cueText
@@ -143,7 +144,7 @@ export function mountFight(root: HTMLElement, meter: number, losses: number, fin
   window.addEventListener('keyup', handleKeys, options)
   window.addEventListener('blur', clearInputs, options)
 
-  const destroy = createArena(arena, combat, (delta) => {
+  const destroy = createArena(arena, combat, () => heldSince === undefined ? 0 : Math.min(1, (combat.elapsed - heldSince) / balance.holdMs), (delta) => {
     elapsed += delta
     combat.advance(delta)
     paint()

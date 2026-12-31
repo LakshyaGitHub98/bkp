@@ -11,7 +11,18 @@ export class Combat {
   elapsed = 0
   readyAt = 0
   strikeAt = 0
-  blocking = false
+  #guardStart = -Infinity
+  #guarding = false
+  perfectBlock = false
+
+  get blocking() { return this.#guarding }
+
+  set blocking(active: boolean) {
+    if (active && !this.#guarding) this.#guardStart = this.elapsed
+    this.#guarding = active
+  }
+
+  get tellDuration() { return this.#phaseData.tellMs * this.#assist }
   outcome: Outcome | undefined
   feedback: Feedback | undefined
   feedbackUntil = 0
@@ -28,7 +39,7 @@ export class Combat {
   }
 
   get warning() {
-    return !this.outcome && this.strikeAt - this.elapsed <= this.#phaseData.tellMs * this.#assist
+    return !this.outcome && this.strikeAt - this.elapsed <= this.tellDuration
   }
 
   get canAttack() {
@@ -81,9 +92,11 @@ export class Combat {
     const end = this.elapsed + deltaMs
     while (this.strikeAt <= end && !this.outcome) {
       this.elapsed = this.strikeAt
+      this.perfectBlock = this.blocking && this.elapsed - this.#guardStart <= balance.perfectBlockMs
       const damage = this.blocking ? Math.ceil(this.#phaseData.damage * balance.blockDamageMultiplier) : this.#phaseData.damage
-      this.playerHp = Math.max(0, this.playerHp - damage)
-      this.#addMeter(this.blocking ? balance.meterOnBlock : balance.meterOnHit)
+      this.playerHp = Math.max(0, this.playerHp - (this.perfectBlock ? 0 : damage))
+      if (this.perfectBlock) this.#addMeter(balance.perfectBlockMeter)
+      else this.#addMeter(this.blocking ? balance.meterOnBlock : balance.meterOnHit)
       this.#signal(this.blocking ? 'block' : 'hit')
       if (this.playerHp === 0) this.outcome = 'lose'
       this.strikeAt = this.#nextStrike()

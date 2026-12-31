@@ -72,3 +72,15 @@ describe('combat', () => {
     expect(fight.bossHp).toBe(0)
   })
 })
+
+it('rewards a last-moment guard and prevents auto-repeat perfect blocks', () => {
+  const fight = new Combat(0, 0)
+  fight.advance(fight.strikeAt - balance.perfectBlockMs)
+  fight.blocking = true
+  fight.advance(balance.perfectBlockMs)
+  expect(fight.playerHp).toBe(balance.maxHp)
+  expect(fight.meter).toBe(balance.perfectBlockMeter)
+  fight.blocking = true
+  fight.advance(fight.strikeAt - fight.elapsed)
+  expect(fight.playerHp).toBeLessThan(balance.maxHp)
+})

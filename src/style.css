@@ -161,7 +161,7 @@ progress::-moz-progress-bar { background: currentColor; }
   position: relative;
   margin-inline: -4.35%;
   aspect-ratio: 3 / 2;
-  background: url('./arena.webp') center / cover;
+  background: #273e4d;
 }
 .arena canvas { display: block; width: 100%; height: auto; }
 .status { min-height: 66px; padding: 10px 12px; border-radius: 10px; background: #ffffff0c; }

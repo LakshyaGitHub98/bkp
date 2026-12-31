@@ -2,10 +2,12 @@
   "maxHp": 100,
   "maxMeter": 100,
   "maxStartingMeter": 50,
-  "tap": { "damage": 6, "recoveryMs": 3300, "meter": 7 },
-  "hold": { "damage": 15, "recoveryMs": 8500, "meter": 14 },
-  "special": { "damage": 30, "recoveryMs": 5600 },
+  "tap": { "damage": 6, "recoveryMs": 1300, "meter": 7 },
+  "hold": { "damage": 15, "recoveryMs": 2600, "meter": 14 },
+  "special": { "damage": 30, "recoveryMs": 1500 },
   "holdMs": 650,
+  "perfectBlockMs": 350,
+  "perfectBlockMeter": 25,
   "blockDamageMultiplier": 0.2,
   "meterOnBlock": 12,
   "meterOnHit": 7,
@@ -14,7 +16,7 @@
   "feedbackMs": 700,
   "phases": [
     { "minHp": 67, "intervalMs": 7700, "tellMs": 1700, "damage": 15 },
-    { "minHp": 34, "intervalMs": 6500, "tellMs": 1400, "damage": 19 },
-    { "minHp": 0, "intervalMs": 5500, "tellMs": 1150, "damage": 24 }
+    { "minHp": 34, "intervalMs": 3700, "tellMs": 1400, "damage": 19 },
+    { "minHp": 0, "intervalMs": 2800, "tellMs": 1150, "damage": 24 }
   ]
 }
