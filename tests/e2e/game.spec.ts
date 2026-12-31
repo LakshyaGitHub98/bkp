@@ -1,0 +1,79 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function chooseFight(page: Page) {
+  await page.getByRole('button', { name: 'Skip to choice' }).click()
+  await page.getByRole('button', { name: 'Ab bahut ho gaya!' }).click()
+  await page.getByRole('button', { name: 'Meri appraisal bhi aise hi ki thi?' }).click()
+  await expect(page.locator('canvas')).toBeVisible()
+}
+
+test('touch can play the office story and choose Silent Exit', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true })
+  try {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Start shift' }).tap()
+    for (let line = 0; line < 3; line++) await page.getByRole('button', { name: 'Continue' }).tap()
+    await page.getByRole('button', { name: 'Chup-chaap chale jao' }).tap()
+    await expect(page.getByRole('heading', { name: 'Silent Exit' })).toBeVisible()
+    await page.getByRole('button', { name: 'Kya hota agar…' }).tap()
+    await expect(page.getByRole('button', { name: 'Ab bahut ho gaya!' })).toBeVisible()
+  } finally {
+    await page.close()
+  }
+})
+
+test('keyboard can win with attacks, blocks and Blast', async ({ page }) => {
+  await page.clock.install()
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('canvas')).toBeVisible()
+
+  const boss = page.getByRole('progressbar', { name: 'Boss health' })
+  await page.keyboard.press('j')
+  await expect(boss).toHaveAttribute('value', '94')
+  await page.keyboard.down('k')
+  await page.clock.runFor(8000)
+  await page.keyboard.up('k')
+  await expect(page.getByRole('progressbar', { name: 'Your health' })).toHaveAttribute('value', '97')
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    if (await page.getByRole('heading', { name: 'New Boss' }).isVisible()) break
+    const blast = page.getByRole('button', { name: /Blast/ })
+    if (await blast.getAttribute('aria-disabled') === 'false') await page.keyboard.press('l')
+    else {
+      await page.keyboard.down('j')
+      await page.clock.runFor(700)
+      await page.keyboard.up('j')
+    }
+    await page.keyboard.down('k')
+    await page.clock.runFor(8800)
+    await page.keyboard.up('k')
+  }
+  await expect(page.getByRole('heading', { name: 'New Boss' })).toBeVisible()
+})
+
+test('touch attacks work and a defeat can immediately rematch', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true })
+  try {
+    await page.clock.install()
+    await page.goto('/')
+    await chooseFight(page)
+    await page.getByRole('button', { name: /Attack/ }).tap()
+    await expect(page.getByRole('progressbar', { name: 'Boss health' })).toHaveAttribute('value', '94')
+    await page.clock.runFor(56_000)
+    await expect(page.getByRole('heading', { name: 'Thrown Out' })).toBeVisible()
+    await page.getByRole('button', { name: 'Rematch' }).tap()
+    await expect(page.getByRole('progressbar', { name: 'Your health' })).toHaveAttribute('value', '100')
+    await expect(page.getByRole('progressbar', { name: 'Frustration' })).toHaveAttribute('value', '50')
+  } finally {
+    await page.close()
+  }
+})

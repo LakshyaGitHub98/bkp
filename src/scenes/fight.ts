@@ -1,0 +1,160 @@
+import balance from '../content/balance.json'
+import strings from '../content/strings.hi.json'
+import { Combat, type Outcome } from '../core/combat'
+import { createArena } from './arena'
+
+function required<T extends HTMLElement>(parent: HTMLElement, selector: string) {
+  const element = parent.querySelector<T>(selector)
+  if (!element) throw new Error('Missing fight element: ' + selector)
+  return element
+}
+
+export function mountFight(root: HTMLElement, meter: number, losses: number, finish: (outcome: Outcome) => void) {
+  root.innerHTML = `
+    <div class="fight">
+      <div class="hud">
+        <label>YOU <span data-player></span><progress data-player-hp aria-label="Your health"></progress></label>
+        <label>BOSS <span data-boss></span><progress data-boss-hp aria-label="Boss health"></progress></label>
+      </div>
+      <div class="arena" data-arena></div>
+      <div class="status">
+        <p class="eyebrow" data-phase></p>
+        <p data-cue aria-live="polite"></p>
+      </div>
+      <label class="meter">FRUSTRATION <span data-meter></span><progress data-frustration aria-label="Frustration"></progress></label>
+      <div class="controls">
+        <button type="button" data-attack>Attack <small>J · tap or hold</small></button>
+        <button type="button" data-block>Block <small>K · hold</small></button>
+        <button type="button" data-special>Blast <small>L · full meter</small></button>
+      </div>
+      <p class="fight-note" data-recovery></p>
+    </div>
+  `
+  const combat = new Combat(meter, losses)
+  const arena = required(root, '[data-arena]')
+  const player = required(root, '[data-player]')
+  const boss = required(root, '[data-boss]')
+  const frustration = required(root, '[data-meter]')
+  const phase = required(root, '[data-phase]')
+  const cue = required(root, '[data-cue]')
+  const recovery = required(root, '[data-recovery]')
+  const playerHp = required<HTMLProgressElement>(root, '[data-player-hp]')
+  const bossHp = required<HTMLProgressElement>(root, '[data-boss-hp]')
+  const meterBar = required<HTMLProgressElement>(root, '[data-frustration]')
+  const attack = required<HTMLButtonElement>(root, '[data-attack]')
+  const block = required<HTMLButtonElement>(root, '[data-block]')
+  const special = required<HTMLButtonElement>(root, '[data-special]')
+  playerHp.max = bossHp.max = balance.maxHp
+  meterBar.max = balance.maxMeter
+  const events = new AbortController()
+  const options = { signal: events.signal }
+  let heldSince: number | undefined
+  let showOutcomeAt: number | undefined
+  let elapsed = 0
+  let previousDisplay = ''
+
+  function paint() {
+    const remaining = Math.max(0, Math.ceil((combat.readyAt - combat.elapsed) / 1000))
+    const display = [combat.playerHp, combat.bossHp, combat.meter, combat.phase, combat.warning,
+      combat.feedback, combat.blocking, combat.canAttack, combat.canSpecial, remaining, heldSince].join()
+    if (display === previousDisplay) return
+    previousDisplay = display
+    player.textContent = String(playerHp.value = combat.playerHp)
+    boss.textContent = String(bossHp.value = combat.bossHp)
+    frustration.textContent = String(meterBar.value = combat.meter) + '%'
+    const phaseText = strings.phases[combat.phase]!
+    phase.textContent = phaseText.title
+    cue.classList.toggle('warning', combat.warning)
+    let cueText = 'Watch for the boss’s next move.'
+    if (combat.warning) cueText = phaseText.tell
+    else if (combat.feedback === 'hit') cueText = phaseText.attack + ' landed!'
+    else if (combat.feedback) cueText = strings.feedback[combat.feedback]
+    if (cue.textContent !== cueText) cue.textContent = cueText
+    attack.setAttribute('aria-disabled', String(!combat.canAttack))
+    block.setAttribute('aria-pressed', String(combat.blocking))
+    special.setAttribute('aria-disabled', String(!combat.canSpecial))
+    if (heldSince !== undefined) recovery.textContent = 'Release to attack'
+    else if (remaining > 0) recovery.textContent = 'Attack ready in ' + remaining + 's'
+    else recovery.textContent = 'Hold Block when the boss winds up.'
+  }
+
+  function holdAttack() {
+    if (heldSince === undefined && combat.canAttack) heldSince = combat.elapsed
+    paint()
+  }
+
+  function releaseAttack() {
+    if (heldSince !== undefined) combat.attack(combat.elapsed - heldSince)
+    heldSince = undefined
+    paint()
+  }
+
+  function setBlock(active: boolean) {
+    combat.blocking = active
+    paint()
+  }
+
+  function clearInputs() {
+    heldSince = undefined
+    setBlock(false)
+  }
+
+  function bindHold(button: HTMLButtonElement, press: () => void, release: () => void, cancel: () => void) {
+    button.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return
+      button.setPointerCapture(event.pointerId)
+      press()
+    }, options)
+    button.addEventListener('pointerup', release, options)
+    button.addEventListener('lostpointercapture', cancel, options)
+  }
+
+  bindHold(attack, holdAttack, releaseAttack, () => { heldSince = undefined; paint() })
+  bindHold(block, () => setBlock(true), () => setBlock(false), () => setBlock(false))
+  attack.addEventListener('click', (event) => {
+    if (event.detail === 0) combat.attack(0)
+    paint()
+  }, options)
+  special.addEventListener('click', () => { combat.special(); paint() }, options)
+
+  function handleKeys(event: KeyboardEvent) {
+    const key = event.key.toLowerCase()
+    const held = event.type === 'keydown'
+    if (held && key === 'tab') clearInputs()
+    const focusedBlock = event.target === block && (key === ' ' || key === 'enter')
+    const focusedAttack = event.target === attack && (key === ' ' || key === 'enter')
+    if (!focusedBlock && !focusedAttack && !['j', 'k', 'l'].includes(key)) return
+    event.preventDefault()
+    if (event.repeat) return
+    if (key === 'k' || focusedBlock) setBlock(held)
+    if (key === 'j' || focusedAttack) {
+      if (held) holdAttack()
+      else releaseAttack()
+    }
+    if (key === 'l' && held) {
+      combat.special()
+      paint()
+    }
+  }
+
+  window.addEventListener('keydown', handleKeys, options)
+  window.addEventListener('keyup', handleKeys, options)
+  window.addEventListener('blur', clearInputs, options)
+
+  const destroy = createArena(arena, combat, (delta) => {
+    elapsed += delta
+    combat.advance(delta)
+    paint()
+    if (combat.outcome) {
+      showOutcomeAt ??= elapsed + balance.feedbackMs
+      if (elapsed >= showOutcomeAt) {
+        events.abort()
+        destroy()
+        queueMicrotask(() => { if (combat.outcome) finish(combat.outcome) })
+      }
+    }
+  })
+
+  paint()
+  attack.focus()
+}

@@ -1,0 +1,66 @@
+import './style.css'
+import { getNode, startNode } from './core/story'
+import { loadLosses, saveLosses } from './services/save'
+
+const screen = document.querySelector<HTMLElement>('#screen')!
+let startingMeter = 0
+let losses = loadLosses()
+
+function button(label: string, action: () => void, primary = false) {
+  const control = document.createElement('button')
+  control.type = 'button'
+  control.textContent = label
+  if (primary) control.className = 'primary'
+  control.addEventListener('click', action)
+  return control
+}
+
+function card(kicker: string, title: string, message: string, buttons: HTMLButtonElement[]) {
+  screen.innerHTML = '<div class="office"><div class="window-grid"></div><div class="light"></div><div class="desk"></div><div class="folder"></div></div><article class="card"><p class="eyebrow"></p><h1 tabindex="-1"></h1><p class="copy"></p><div class="actions"></div></article>'
+  screen.querySelector('.eyebrow')!.textContent = kicker
+  const heading = screen.querySelector('h1')!
+  heading.textContent = title
+  screen.querySelector('.copy')!.textContent = message
+  screen.querySelector('.actions')!.append(...buttons)
+  heading.focus()
+}
+
+function show(id: string) {
+  const node = getNode(id)
+  if (id === startNode) startingMeter = 0
+  switch (node.kind) {
+    case 'line':
+      card('The office', node.speaker, node.text, [button('Continue', () => show(node.next), true)])
+      break
+    case 'choice':
+      card('Your call', node.speaker, node.text, node.choices.map((choice, index) => button(choice.label, () => {
+        if (choice.meter !== undefined) startingMeter = choice.meter
+        show(choice.next)
+      }, index === 0)))
+      break
+    case 'fight': {
+      card('The office', 'Loading fight…', '', [])
+      const load = () => import('./scenes/fight').then(({ mountFight }) => mountFight(screen, startingMeter, losses, (outcome) => {
+        if (outcome === 'lose') saveLosses(++losses)
+        show(node[outcome])
+      })).catch((error: unknown) => {
+        console.error(error)
+        card('The office', 'Fight could not load', 'Try loading the arena again.', [button('Retry', () => show(id), true)])
+      })
+      void load()
+      break
+    }
+    case 'ending':
+      card('Ending', node.title, node.text, [button(node.retryLabel, () => show(node.retry), true), button('Title screen', home)])
+      break
+  }
+}
+
+function home() {
+  card('The office opens at 9', 'Corporate Kalesh', 'Jo office mein nahi bol paaye, yahan bol do.', [
+    button('Start shift', () => show(startNode), true),
+    button('Skip to choice', () => { startingMeter = 0; show('fired') }),
+  ])
+}
+
+home()

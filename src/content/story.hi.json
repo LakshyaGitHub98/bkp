@@ -1,0 +1,20 @@
+{
+  "start": "standup",
+  "nodes": {
+    "standup": { "kind": "line", "speaker": "Boss", "text": "Daily stand-up hai. Sirf das minute lagenge.", "next": "sheet" },
+    "sheet": { "kind": "line", "speaker": "Colleague", "text": "Maine galat sheet bhej di. Poore office ko.", "next": "reply-all" },
+    "reply-all": { "kind": "line", "speaker": "Boss", "text": "As per my last email, mujhe bas ek naam chahiye.", "next": "fired" },
+    "fired": { "kind": "choice", "speaker": "Boss", "text": "Galti kisne ki, matter nahi karta. You are out.", "choices": [
+      { "label": "Chup-chaap chale jao", "next": "ending_walk" },
+      { "label": "Ab bahut ho gaya!", "next": "confront" }
+    ] },
+    "confront": { "kind": "choice", "speaker": "You", "text": "Nikalne se pehle ek baat bolni hai.", "choices": [
+      { "label": "Sheet ki history dekh lo, sir.", "next": "fight", "meter": 10 },
+      { "label": "Meri appraisal bhi aise hi ki thi?", "next": "fight", "meter": 50 }
+    ] },
+    "fight": { "kind": "fight", "win": "ending_win", "lose": "ending_lose" },
+    "ending_walk": { "kind": "ending", "title": "Silent Exit", "text": "Lift band hui. Aaj pehli baar office ka group mute kiya.", "retry": "fired", "retryLabel": "Kya hota agar…" },
+    "ending_win": { "kind": "ending", "title": "New Boss", "text": "Nayi kursi, purani aadat. 7 baje ki quick five-minute call invite bhej di.", "retry": "standup", "retryLabel": "Replay" },
+    "ending_lose": { "kind": "ending", "title": "Thrown Out", "text": "Security ne bahar chhod diya. Colleagues ne group pe sirf ‘Noted’ likha.", "retry": "fight", "retryLabel": "Rematch" }
+  }
+}

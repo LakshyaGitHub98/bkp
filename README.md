@@ -1,1 +1,35 @@
-# bkp
+# Corporate Kalesh
+
+A mobile-first Hinglish arcade satire. An office shift ends with a choice to walk away or take on a cartoon boss fight. The prototype has one encounter and three endings.
+
+## Run locally
+
+Use Node.js 22.18 or later.
+
+```sh
+npm ci
+npm run dev
+```
+
+| Action | Touch | Keyboard |
+| --- | --- | --- |
+| File slap | Tap Attack | Tap J |
+| Resignation letter smash | Hold Attack and release | Hold J and release |
+| Block | Hold Block during the boss cue | Hold K |
+| Frustration Blast | Tap Blast at a full meter | Press L |
+
+## Checks
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run validate:content
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium installation. The browser tests exercise touch, keyboard, and the ending paths at 360×640.
+
+The prototype uses placeholder artwork drawn in code. See [the project plan](docs/PLAN.md) for the milestones and device playtest targets.

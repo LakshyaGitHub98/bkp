@@ -1,0 +1,14 @@
+{
+  "phases": [
+    { "title": "Let’s circle back", "tell": "Boss is spinning up the chair!", "attack": "Boomerang chair" },
+    { "title": "As per my last email", "tell": "Laptop is lighting up!", "attack": "Email barrage" },
+    { "title": "Appraisal cancelled", "tell": "Appraisal file is coming down!", "attack": "Appraisal slam" }
+  ],
+  "feedback": {
+    "tap": "File slap",
+    "hold": "Resignation letter smash",
+    "special": "Frustration blast",
+    "block": "Noted, sir! Blocked.",
+    "hit": "Boss landed a hit"
+  }
+}
