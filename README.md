@@ -2,6 +2,8 @@
 
 A mobile-first Hinglish arcade satire. An office shift ends with a choice to walk away or take on a cartoon boss fight. The prototype has one encounter and three endings.
 
+Choose **Office rush · 3D** to navigate the office in WebGL. Collect five gold files in order, dodge rolling chairs and reach the boss. Use WASD or the joystick to move, Q/E or horizontal drag to turn, and Shift or Sprint to run. Each file gives a short speed boost. Press Escape or tap × to exit.
+
 ## Run locally
 
 Use Node.js 22.18 or later.

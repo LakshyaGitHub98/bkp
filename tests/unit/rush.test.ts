@@ -1,0 +1,25 @@
+import { it, expect } from 'vitest'
+import { Rush, files, cabin } from '../../src/core/rush'
+
+it('allows an uninterrupted navigable route to all files and the boss', () => {
+  const rush = new Rush()
+  for (const goal of [...files, cabin]) {
+    for (let i = 0; i < 600 && rush.target === goal; i++) {
+      const x = goal.x - rush.x
+      rush.step(1 / 60, Math.abs(x) < 0.12 ? 0 : Math.sign(x), Math.abs(x) < 0.12 ? 1 : 0, true)
+    }
+    expect(rush.target !== goal || rush.finished).toBe(true)
+  }
+  expect(rush.collected).toBe(files.length)
+  expect(rush.finished).toBe(true)
+})
+it('blocks movement through desks and slows the runner after a chair hit', () => {
+  const rush = new Rush()
+  rush.x = 2
+  for (let i = 0; i < 90; i++) rush.step(1 / 60, 0, 1, true)
+  expect(rush.z).toBeLessThan(4)
+  rush.z = 10
+  rush.x = rush.chairs[0]!.x
+  rush.step(0.01, 0, 0, false)
+  expect(rush.delay).toBeGreaterThan(0)
+})

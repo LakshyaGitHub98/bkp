@@ -27,6 +27,7 @@ test('keyboard can win with attacks, blocks and Blast', async ({ page }) => {
   await page.goto('/')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
@@ -76,4 +77,23 @@ test('touch attacks work and a defeat can immediately rematch', async ({ browser
   } finally {
     await page.close()
   }
+})
+
+test('office rush supports pointer movement, turning and exit', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: /Office rush/ }).click()
+  const stick = page.getByLabel('Move', { exact: true })
+  await expect(stick).toBeVisible({ timeout: 15000 })
+  const box = (await stick.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2 - 6, box.y + 12)
+  await page.mouse.down()
+  await expect(page.locator('.marker')).toHaveText(/[3-6] m/, { timeout: 15000 })
+  await page.mouse.up()
+  const arrow = page.locator('.mission span')
+  const initial = await arrow.getAttribute('style')
+  await page.keyboard.down('e')
+  await expect(arrow).not.toHaveAttribute('style', initial!)
+  await page.keyboard.up('e')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /Office rush/ })).toBeVisible()
 })

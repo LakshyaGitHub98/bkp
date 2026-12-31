@@ -1,0 +1,63 @@
+export const desks = [5, 12, 19, 26, 33, 40].flatMap((z, index) =>
+  [-8, 8, index % 2 ? -2 : 2].map((x) => ({ x, z })),
+)
+export const files = [
+  { x: -1, z: 8 },
+  { x: 2, z: 15 },
+  { x: -2, z: 23 },
+  { x: 2, z: 29 },
+  { x: -1, z: 36 },
+]
+export const cabin = { x: 1, z: 46 }
+export const bounds = { left: -11, right: 11, back: -2, front: 47 }
+
+export class Rush {
+  x = 0
+  z = 0
+  yaw = 0
+  gait = 0
+  time = 0
+  collected = 0
+  delay = 0
+  boost = 0
+  finished = false
+  get target() {
+    return files[this.collected] ?? cabin
+  }
+  get distance() {
+    return Math.hypot(this.x - this.target.x, this.z - this.target.z)
+  }
+  get chairs() {
+    return [10, 21, 35].map((z, i) => ({ x: 5 * Math.sin(this.time * 1.6 + i * 2), z }))
+  }
+
+  step(dt: number, side: number, forward: number, sprint: boolean) {
+    if (this.finished) return
+    this.time += dt
+    this.delay = Math.max(0, this.delay - dt)
+    this.boost = Math.max(0, this.boost - dt)
+    const speed = this.delay > 0.9 ? 0 : this.boost > 0 ? 10 : sprint ? 7 : 4.6
+    const stride = (speed * dt) / Math.max(1, Math.hypot(side, forward))
+    const dx = stride * (side * Math.cos(this.yaw) + forward * Math.sin(this.yaw))
+    const dz = stride * (forward * Math.cos(this.yaw) - side * Math.sin(this.yaw))
+    const blocked = (x: number, z: number) =>
+      desks.some((d) => Math.abs(x - d.x) < 2.36 && Math.abs(z - d.z) < 1.22)
+    const x = Math.max(bounds.left, Math.min(bounds.right, this.x + dx))
+    const z = Math.max(bounds.back, Math.min(bounds.front, this.z + dz))
+    const oldX = this.x
+    const oldZ = this.z
+    if (!blocked(x, this.z)) this.x = x
+    if (!blocked(this.x, z)) this.z = z
+    this.gait += Math.hypot(oldX - this.x, oldZ - this.z) * 2.7
+    if (!this.delay && this.chairs.some((c) => Math.hypot(c.x - this.x, c.z - this.z) < 0.86)) {
+      this.delay = 1.5
+      this.boost = 0
+    }
+    if (this.distance < 1.22) {
+      if (this.collected < files.length) {
+        this.collected++
+        this.boost = 1.5
+      } else this.finished = true
+    }
+  }
+}

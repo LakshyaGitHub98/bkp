@@ -183,3 +183,26 @@ button[aria-pressed="true"], [data-special][aria-disabled="false"] { background:
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+.home .actions { grid-template-columns: 1fr 1fr; }
+.home .actions .primary { grid-column: 1 / -1; }
+.home .actions button:not(.primary) { padding: 6px; font-size: .9rem; justify-content: center; }
+.home .actions button:not(.primary)::after { display: none; }
+body:has(.rush) .game { width: 100%; border: 0; border-radius: 0; }
+body:has(.rush) .screen { min-height: 100dvh; }
+.rush { position: absolute; inset: 0; overflow: hidden; user-select: none; touch-action: none; }
+.rush canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+.mission, .stick, .sprint, .marker, .help { position: absolute; background: #0d1825e8; border: 1px solid #ffffff50; }
+.mission { top: max(14px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 8px; border-radius: 18px; display: flex; align-items: center; gap: 14px; width: min(94%,360px); }
+.mission small { display: block; margin-top: 4px; color: #fcd179; }
+.mission button { font-size: 24px; min-width: 46px; min-height: 46px; padding: 0; }
+.mission span { margin-left:auto; font-size: 32px; color: var(--gold); width: 42px; text-align: center; }
+.marker { transform:translate(-50%,-100%); padding: 5px 9px; border-radius: 9px; color: var(--gold); pointer-events: none; font-weight: bold; font-size: 13px; }
+.stick,.sprint { border-radius: 50%; bottom: max(60px,env(safe-area-inset-bottom)); touch-action: none; }
+.stick { left: 7%; width: 116px; height: 116px; display: grid; place-items: center; background: #10202d90; }
+.stick i { width: 48px; height: 48px; border-radius: 50%; background: #f6f7f7ca; box-shadow: 0 4px 14px #08202888; }
+.sprint { right: 7%; width: 86px; height: 86px; color: #1a1410; background: var(--gold); }
+.help { bottom: 12px; left: 50%; transform: translateX(-50%); white-space: nowrap; padding: 7px 12px; border-radius: 12px; font-size: 13px; pointer-events: none; }
+@media (pointer: coarse) {
+ .help { font-size: 0; }
+ .help::after { content: "Joystick to move · Drag to turn"; font-size: 13px; }
+}

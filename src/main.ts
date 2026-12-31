@@ -62,9 +62,21 @@ function show(id: string) {
   }
 }
 
+function rush() {
+  card('Office rush', 'Loading office…', '', [])
+  void import('./scenes/rush').then(({startRush}) => startRush(screen, () => {
+    startingMeter = 0
+    show('fired')
+  }, home)).catch(error => {
+    console.error(error)
+    card('Office rush', 'WebGL unavailable', 'Enable graphics acceleration or play story mode.', [button('Title screen', home, true)])
+  })
+}
+
 function home() {
   card('The office opens at 9', 'Corporate Kalesh', 'Jo office mein nahi bol paaye, yahan bol do.', [
-    button('Start shift', () => show(startNode), true),
+    button('Office rush · 3D', rush, true),
+    button('Start shift', () => show(startNode)),
     button('Skip to choice', () => { startingMeter = 0; show('fired') }),
   ])
 }
