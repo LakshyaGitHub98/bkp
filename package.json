@@ -7,7 +7,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "lint": "node scripts/lint.mjs",
-    "test": "vitest run tests/unit",
+    "test": "vitest run --dir tests/unit",
     "test:e2e": "playwright test",
     "validate:content": "node --experimental-strip-types scripts/validate-content.mjs",
     "build": "npm run typecheck && npm run validate:content && vite build",
