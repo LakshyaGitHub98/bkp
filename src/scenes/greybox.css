@@ -1,0 +1,53 @@
+.fight-lab {
+  display: grid;
+  gap: 9px;
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: 14px 12px 54px;
+  background: #11212a;
+  color: #fff8e9;
+  border-radius: 10px;
+}
+.fight-lab header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fight-lab h1 { margin: 0; font: 750 clamp(21px, 6vw, 30px)/1.15 system-ui; color: inherit; text-transform: none; }
+.fight-lab header button { min-height: 44px; padding: 8px 15px; }
+body:has(.fight-lab) .sound { top: auto; bottom: 8px; }
+.lab-hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }
+.lab-hud label { display: grid; grid-template-columns: 64px 1fr; align-items: center; font-size: .78rem; font-weight: 650; }
+.lab-hud progress { width: 100%; height: 9px; color: #7de3d1; }
+.lab-hud label:nth-child(2) progress { color: #f49576; }
+.lab-hud label:nth-child(3) progress { color: #a6d77a; }
+.lab-hud label:nth-child(4) progress { color: #f7bf72; }
+.lab-view {
+  position: relative;
+  height: clamp(222px, 43svh, 435px);
+  overflow: hidden;
+  border: 1px solid #52707d;
+  border-radius: 8px;
+}
+.lab-view canvas { display: block; width: 100%; height: 100%; }
+.lab-warning { position: absolute; inset: 8px 0 auto; margin: 0; text-align: center; color: #ffbc85; font-weight: 800; }
+.lab-cue { min-height: 22px; margin: 0; font-size: .94rem; font-weight: 650; }
+.lab-input { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.lab-stick {
+  flex: 0 0 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #233a46;
+  border: 1px solid #7b99a5;
+  touch-action: none;
+  user-select: none;
+}
+.lab-stick i { width: 36px; height: 36px; border-radius: 50%; background: #a5c9ce; pointer-events: none; }
+.lab-buttons { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.lab-buttons button { min-height: 46px; padding: 4px; font-size: .82rem; line-height: 1.2; touch-action: none; user-select: none; }
+.lab-buttons button span { display: block; color: #bed0d9; font-size: .67rem; font-weight: 500; }
+.lab-buttons button.is-charged { border-color: #f7bf72; color: #f7bf72; }
+.lab-buttons button[aria-pressed="true"] span { color: inherit; }
+.lab-keys { margin: 0; font-size: .72rem; color: #c7d6dc; }
+@media (min-width: 680px) {
+  .fight-lab { padding: 18px 20px 54px; }
+  .lab-input { gap: 20px; }
+}

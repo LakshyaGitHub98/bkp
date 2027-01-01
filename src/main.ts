@@ -114,6 +114,18 @@ function rush() {
   })
 }
 
+function practice() {
+  quiet()
+  roomSilent(true)
+  card('Practice', 'Loading arena…', '', [])
+  void import('./scenes/greybox').then(({ mountGreybox }) => {
+    mountGreybox(screen, home)
+  }).catch((error: unknown) => {
+    console.error(error)
+    card('Practice', 'Arena unavailable', '', [button('Title screen', home)])
+  })
+}
+
 function home() {
   quiet()
   roomSilent(true)
@@ -126,6 +138,7 @@ function home() {
     button('Office rush · 3D', rush),
     button('Start shift', () => show(startNode)),
     button('Skip to choice', () => { startingMeter = 0; show('fired') }),
+    button('V2 Fight Lab', practice),
   ])
 }
 

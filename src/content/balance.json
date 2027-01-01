@@ -18,6 +18,30 @@
   "impactMs": 580,
   "finalShotMs": 2850,
   "shotTimeoutMs": 5200,
+  "greybox": {
+    "arena": { "width": 7, "depth": 6, "spacing": 0.75, "startGap": 2.8 },
+    "moveSpeed": 3.5,
+    "stamina": { "max": 100, "regenPerSecond": 26, "regenDelayMs": 420 },
+    "chargeMs": 450,
+    "guardTapMs": 200,
+    "parryMs": 220,
+    "parryGussa": 22,
+    "counterMs": 850,
+    "comboMs": 1100,
+    "dodge": { "cost": 24, "speed": 8.8, "durationMs": 300 },
+    "actions": {
+      "light": { "damage": 8, "range": 1.48, "windupMs": 95, "recoveryMs": 225, "cost": 0, "gussa": 8 },
+      "kick": { "damage": 11, "range": 1.68, "windupMs": 155, "recoveryMs": 295, "cost": 0, "gussa": 9 },
+      "heavy": { "damage": 19, "range": 1.54, "windupMs": 175, "recoveryMs": 410, "cost": 32, "gussa": 15 }
+    },
+    "combos": {
+      "flurry": { "damage": 7 },
+      "sweep": { "damage": 9 },
+      "uppercut": { "damage": 12 },
+      "counter": { "damage": 15 }
+    },
+    "opponent": { "speed": 1.65, "damage": 14, "range": 1.48, "tellMs": 670, "recoverMs": 950, "stunMs": 640 }
+  },
   "phases": [
     { "minHp": 67, "intervalMs": 7700, "tellMs": 1700, "damage": 15 },
     { "minHp": 34, "intervalMs": 3700, "tellMs": 1400, "damage": 19 },

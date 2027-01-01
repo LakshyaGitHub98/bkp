@@ -4,6 +4,10 @@ type Strike = 'tap' | 'hold' | 'special'
 export type Feedback = Strike | 'block' | 'hit'
 export type Outcome = 'win' | 'lose'
 
+export function incomingDamage(damage: number, blocking: boolean) {
+  return blocking ? Math.ceil(damage * balance.blockDamageMultiplier) : damage
+}
+
 export type Evidence = { letter: boolean; logs: boolean; recording: boolean }
 
 export class Combat {
@@ -122,7 +126,7 @@ export class Combat {
     while (this.strikeAt <= end && !this.outcome) {
       this.elapsed = this.strikeAt
       this.perfectBlock = this.blocking && this.elapsed - this.#guardStart <= balance.perfectBlockMs
-      const damage = this.blocking ? Math.ceil(this.#phaseData.damage * balance.blockDamageMultiplier) : this.#phaseData.damage
+      const damage = incomingDamage(this.#phaseData.damage, this.blocking)
       this.playerHp = Math.max(0, this.playerHp - (this.perfectBlock ? 0 : damage))
       if (this.perfectBlock) this.#addMeter(balance.perfectBlockMeter)
       else this.#addMeter(this.blocking ? balance.meterOnBlock : balance.meterOnHit)

@@ -5,6 +5,12 @@ const positive = z.number().int().positive()
 const fraction = z.number().min(0).max(1)
 const attack = z.object({ damage: positive, recoveryMs: positive, meter: positive })
 const phase = z.object({ minHp: z.number().int().nonnegative(), intervalMs: positive, tellMs: positive, damage: positive })
+const distance = z.number().positive()
+const action = z.object({
+  damage: positive, range: distance, windupMs: positive, recoveryMs: positive,
+  cost: z.number().int().nonnegative(), gussa: positive,
+})
+const combo = z.object({ damage: positive })
 export const balanceSchema = z.object({
   maxHp: positive,
   maxMeter: positive,
@@ -25,6 +31,17 @@ export const balanceSchema = z.object({
   impactMs: positive,
   finalShotMs: positive,
   shotTimeoutMs: positive,
+  greybox: z.object({
+    arena: z.object({ width: distance, depth: distance, spacing: distance, startGap: distance }),
+    moveSpeed: distance,
+    stamina: z.object({ max: positive, regenPerSecond: positive, regenDelayMs: positive }),
+    chargeMs: positive, guardTapMs: positive, parryMs: positive, parryGussa: positive,
+    counterMs: positive, comboMs: positive,
+    dodge: z.object({ cost: positive, speed: distance, durationMs: positive }),
+    actions: z.object({ light: action, kick: action, heavy: action }),
+    combos: z.object({ flurry: combo, sweep: combo, uppercut: combo, counter: combo }),
+    opponent: z.object({ speed: distance, damage: positive, range: distance, tellMs: positive, recoverMs: positive, stunMs: positive }),
+  }),
   phases: z.tuple([phase, phase, phase]),
 })
 const line = { speaker: text, text }
