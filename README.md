@@ -1,6 +1,8 @@
 # Corporate Kalesh
 
-A mobile-first Hinglish arcade satire. An office shift ends with a choice to walk away or take on a cartoon boss fight. The prototype has one encounter and three endings.
+Choose **Play story · Day 1** for [Project Garuda](docs/story.md), a four-day Hinglish office satire. Help Arjun investigate his own dismissal. Use the two Tuesday investigation routes to speak to the same four coworkers. The Friday letter, Neha’s logs and Golu’s recording change different rounds of the Thursday fight. Win with all three for Kalesh King.
+
+Replay voiced lines with ↻. Rocky and some narrative scenes use subtitles. The supplied final hit only plays when the boss reaches zero health. **Start shift** and **Skip to choice** are shorter arcade routes separate from the four-day story.
 
 Choose **Office rush · 3D** to navigate the office in WebGL. Collect five gold files in order, dodge rolling chairs and reach the boss. Use WASD or the joystick to move, Q/E or horizontal drag to turn, and Shift or Sprint to run. Each file gives a short speed boost. Press Escape or tap × to exit.
 

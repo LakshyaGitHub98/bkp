@@ -2,6 +2,7 @@
   "maxHp": 100,
   "maxMeter": 100,
   "maxStartingMeter": 50,
+  "proof": { "stunMs": 3000, "paperDamage": 8, "shieldScale": 0.65, "courage": 20, "recordingMs": 8600 },
   "tap": { "damage": 6, "recoveryMs": 1300, "meter": 7 },
   "hold": { "damage": 15, "recoveryMs": 2600, "meter": 14 },
   "special": { "damage": 30, "recoveryMs": 1500 },
@@ -14,6 +15,9 @@
   "assistAfterLosses": 2,
   "assistTellMultiplier": 1.15,
   "feedbackMs": 700,
+  "impactMs": 580,
+  "finalShotMs": 2850,
+  "shotTimeoutMs": 5200,
   "phases": [
     { "minHp": 67, "intervalMs": 7700, "tellMs": 1700, "damage": 15 },
     { "minHp": 34, "intervalMs": 3700, "tellMs": 1400, "damage": 19 },

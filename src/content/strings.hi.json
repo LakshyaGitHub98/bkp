@@ -2,8 +2,9 @@
   "phases": [
     { "title": "Let’s circle back", "tell": "Boss is spinning up the chair!", "attack": "Boomerang chair" },
     { "title": "As per my last email", "tell": "Laptop is lighting up!", "attack": "Email barrage" },
-    { "title": "Appraisal cancelled", "tell": "Appraisal file is coming down!", "attack": "Appraisal slam" }
+    { "title": "Hum family hain", "tell": "Photo ke peeche chhup rahe hain!", "attack": "Family shield" }
   ],
+  "proof": ["Friday ka letter! Khanna 3 second ke liye sunn.", "Neha ne printer se saboot uda diye!", "Golu ki recording • “Garuda ke baad Arjun ko nikaalo, Rocky ko agle mahine.” Rocky tumhare saath hai!"],
   "feedback": {
     "tap": "File slap",
     "hold": "Resignation letter smash",

@@ -1,3 +1,7 @@
+import { suspects } from '../content/chapters'
+import { cast } from '../content/demo-day'
+import type { Campaign } from '../core/campaign'
+import { speakLine, quiet } from '../services/audio'
 import { conversation } from './conversation'
 import { Errands, staff } from '../core/errands'
 import copy from '../content/office.json'
@@ -6,7 +10,7 @@ import lines from '../content/banter.json'
 import { counters, desks, files, Rush } from '../core/rush'
 import { floor } from './floor'
 
-export async function startRush(root: HTMLElement, finish: (completed: number[]) => void, exit: () => void) {
+export async function startRush(root: HTMLElement, finish: (completed: number[]) => void, exit: () => void, investigation?: Campaign) {
   root.innerHTML = `<div class="rush">
  <canvas aria-label="3D office"></canvas>
  <div class="mission"><button aria-label="Exit office">×</button><div><b></b><small></small></div><span>↑</span></div>
@@ -18,6 +22,10 @@ export async function startRush(root: HTMLElement, finish: (completed: number[])
   view.querySelector('button')!.onclick = exit
   const canvas = view.querySelector('canvas')!
   const state = new Rush(false)
+  if (investigation) {
+    state.collected = files.length
+    state.destination = staff.find((_,i) => !investigation.interviewed.has(i))
+  }
   const wait = document.createElement('p')
   wait.className = 'loading'
   wait.textContent = 'Opening office…'
@@ -47,6 +55,29 @@ export async function startRush(root: HTMLElement, finish: (completed: number[])
     keys.clear()
     running = false
     resetStick()
+    if (investigation) {
+      const line = suspects[index]!
+      const dialog = document.createElement('dialog')
+      dialog.className = 'conversation interview'
+      dialog.innerHTML = '<article><small></small><h2></h2><p></p><button>Continue</button></article>'
+      dialog.querySelector('small')!.textContent = line.at
+      dialog.querySelector('h2')!.textContent = cast[line.who][0]
+      dialog.querySelector('p')!.textContent = line.text
+      view.append(dialog)
+      dialog.showModal()
+      speakLine(line.id)
+      dialog.querySelector('button')!.onclick = () => dialog.close()
+      dialog.onclose = () => {
+        quiet()
+        dialog.remove()
+        tasks.done.add(index)
+        if (investigation.interview(index)) return enter()
+        state.destination = staff.find((_,i) => !investigation.interviewed.has(i))
+        paused = false
+        previous = performance.now()
+      }
+      return
+    }
     conversation(view, tasks, index, state.time, () => {
       paused = false
       previous = performance.now()
@@ -75,7 +106,7 @@ export async function startRush(root: HTMLElement, finish: (completed: number[])
     caption.textContent = lines[role][index]!
     hideAt = state.time + 3.8
   }
-  react('friend', 1)
+  if (!investigation) react('friend', 1)
   let frame = 0
   let previous = performance.now()
   let side = 0
@@ -93,7 +124,7 @@ export async function startRush(root: HTMLElement, finish: (completed: number[])
     'keydown',
     (e) => {
       if (paused) return
-      if (e.code === 'KeyB' && state.atCabin) return enter()
+      if (!investigation && e.code === 'KeyB' && state.atCabin) return enter()
       if (e.code === 'KeyT' && !e.repeat) return speak()
       if (e.key === 'Escape') return close(exit)
       if (e.key.startsWith('Arrow')) e.preventDefault()
@@ -167,7 +198,7 @@ export async function startRush(root: HTMLElement, finish: (completed: number[])
     state.step(dt, dx, dz, running || keys.has('ShiftLeft') || keys.has('ShiftRight'))
     const worker = tasks.nearby(state.x, state.z)
     talk.hidden = worker < 0
-    if (worker >= 0) talk.textContent = copy.people[worker]!.name + ' · T'
+    if (worker >= 0) talk.textContent = (investigation ? cast[suspects[worker]!.who][0] : copy.people[worker]!.name) + ' · T'
     tasks.tick(state.time, state.x, state.z)
     if (oldCount !== state.collected) {
       effect('grab')
@@ -180,7 +211,7 @@ export async function startRush(root: HTMLElement, finish: (completed: number[])
     const serving = tasks.active.has(2) && !tasks.tea && state.nearPantry
     chai.hidden = !serving && (state.nearestCounter < 0 || state.shield)
     drawMap(map, state, tasks)
-    meet.hidden = !state.atCabin
+    meet.hidden = !!investigation || !state.atCabin
     scene.draw(state, state.gait !== oldGait, tasks.checkpoint)
     const angle = Math.atan2(state.target.x - state.x, state.target.z - state.z) - state.yaw
     arrow.style.transform = 'rotate(' + angle + 'rad)'
@@ -192,6 +223,11 @@ export async function startRush(root: HTMLElement, finish: (completed: number[])
     note.textContent =
       state.delay > 0.9 ? 'Chair hit!' : state.shield && !tasks.active.size ? 'Chai shield · 1 hit'
         : tasks.hint(state.time)
+    if (investigation) {
+      const next = staff.findIndex(person => person === state.destination)
+      title.textContent = 'Desks  ' + investigation.interviewed.size + '/4 · ' + cast[suspects[next]!.who][0].split(' ')[0]
+      note.textContent = 'WASD · Shift · Talk (T)'
+    }
     marker.textContent = Math.ceil(state.distance) + ' m'
     const lateral = Math.sin(angle) * state.distance
     const depth = Math.cos(angle) * state.distance + 3.25

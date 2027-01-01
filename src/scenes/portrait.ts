@@ -1,3 +1,4 @@
+import { mouthLevel, speaking } from '../services/audio'
 import { loadPerson } from './cast'
 import { stage } from './stage'
 import { building } from './office'
@@ -11,7 +12,7 @@ export function portrait(canvas: HTMLCanvasElement, id: number, mood = 'dialogue
     if (disposed) return
     const view = stage(canvas, 30)
     release = view.destroy
-    const still = mood !== 'dialogue'
+    const still = mood !== 'dialogue' && mood !== 'chapter'
     view.room(building())
     view.scene.background = new Color(0xf0c896)
     view.scene.fog = new Fog(0x395057, 2, 21)
@@ -22,10 +23,11 @@ export function portrait(canvas: HTMLCanvasElement, id: number, mood = 'dialogue
       frame = requestAnimationFrame(animate)
       if (now - last < 33 || document.hidden) return
       const elapsed = (now - start) / 1000
-      let motion = still ? 'Idle' : id === 1 ? 'Argue' : 'Talk'
+      const talking = mood === 'chapter' ? speaking() : !still && elapsed < 5
+      let motion = still || !talking ? 'Idle' : id === 1 ? 'Argue' : 'Talk'
       if (mood === 'New Boss' && elapsed < 2.6) motion = 'Cheer'
       if (mood === 'Thrown Out' && elapsed < 1.8) motion = 'Shrug'
-      person.update(Math.min(.1, (now - last) / 1000), motion, !still && elapsed < 5, id === 1)
+      person.update(Math.min(.1, (now - last) / 1000), motion, talking, id === 1, mood === "chapter" ? mouthLevel() : undefined)
       last = now
       const height = id === 2 || id === 5 ? 1.47 : 1.52
       view.camera.position.set(.21 + .08 * Math.sin(elapsed * .38), height + .04, still ? 1.66 : 1.36)

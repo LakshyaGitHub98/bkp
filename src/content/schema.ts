@@ -9,6 +9,7 @@ export const balanceSchema = z.object({
   maxHp: positive,
   maxMeter: positive,
   maxStartingMeter: positive,
+  proof: z.object({ stunMs: positive, paperDamage: positive, shieldScale: fraction, courage: positive, recordingMs: positive }),
   tap: attack,
   hold: attack,
   special: attack.omit({ meter: true }),
@@ -21,6 +22,9 @@ export const balanceSchema = z.object({
   assistAfterLosses: positive,
   assistTellMultiplier: z.number().min(1),
   feedbackMs: positive,
+  impactMs: positive,
+  finalShotMs: positive,
+  shotTimeoutMs: positive,
   phases: z.tuple([phase, phase, phase]),
 })
 const line = { speaker: text, text }

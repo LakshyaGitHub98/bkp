@@ -62,7 +62,7 @@ export class Person {
     return this.bones.get('RightHand')?.getWorldPosition(new T.Vector3())
   }
 
-  update(dt: number, motion: string, speaking = false, angry = false) {
+  update(dt: number, motion: string, speaking = false, angry = false, mouth?: number) {
     for (const [joint, rotation] of this.rest) joint.quaternion.copy(rotation)
     this.rest.clear()
     const run = motion === 'Run'
@@ -96,7 +96,7 @@ export class Person {
       this.morph('mouthSmile' + side, angry ? 0 : speaking ? .28 : .1)
     }
     this.morph('browInnerUp', speaking ? .23 + .18 * Math.sin(t * 4) : .06)
-    this.morph('jawOpen', speaking ? .08 + .34 * Math.abs(Math.sin(t * 12) * Math.cos(t * 4)) : 0)
-    this.morph('mouthFunnel', speaking ? .18 + .16 * Math.sin(t * 13) : 0)
+    this.morph('jawOpen', speaking ? mouth === undefined ? .08 + .34 * Math.abs(Math.sin(t * 12) * Math.cos(t * 4)) : .46 * mouth : 0)
+    this.morph('mouthFunnel', speaking ? (.18 + .16 * Math.sin(t * 13)) * (mouth ?? 1) : 0)
   }
 }

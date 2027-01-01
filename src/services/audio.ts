@@ -1,19 +1,25 @@
+import levels from '../content/voice-levels.json'
+
 const ambience = new Audio('/assets/audio/typing.ogg')
 ambience.loop = true
-ambience.volume = .14
+ambience.volume = .085
+let silentScene = false
+const victory = new Audio("/assets/audio/last-shot.mp3")
+victory.preload = "none"
 let muted = false
 let foot = 0
 const playing = new Set<HTMLAudioElement>()
 let announcer: HTMLAudioElement | undefined
 
 export function unlock() {
-  if (!muted && ambience.paused) void ambience.play().catch(() => {})
+  if (!silentScene && !muted && ambience.paused) void ambience.play().catch(() => {})
 }
 
 export function quiet() {
   announcer?.pause()
   if (announcer) playing.delete(announcer)
   announcer = undefined
+  ambience.volume = .085
 }
 
 export function mute() {
@@ -27,12 +33,90 @@ export function mute() {
   return muted
 }
 
+export function roomSilent(value:boolean) {
+  silentScene = value
+  if (value) {
+    ambience.pause()
+    for (const clip of playing) clip.pause()
+    playing.clear()
+    quiet()
+  } else unlock()
+}
+
+const recording = new Map<string, HTMLAudioElement>()
+
+export function shotPlaying() {
+  return !muted && announcer === victory && !victory.ended && !victory.error
+}
+
+export function prepareShot(withRecording = false) {
+  if (withRecording) {
+    for (const key of ['speaker','proof']) {
+      const clip = new Audio('/assets/lines/' + key + '.ogg')
+      clip.preload = 'auto'
+      clip.load()
+      recording.set(key,clip)
+    }
+  }
+  victory.preload = 'auto'
+  victory.load()
+}
+
+export function winningShot() {
+  roomSilent(true)
+  if (muted) return
+  victory.currentTime = 0
+  track(victory, .93)
+  announcer = victory
+}
+
+const clips: Record<string,string> = levels
+let envelope = ''
+// Each hex digit is a normalized 40 ms window of the corresponding spoken line.
+export function mouthLevel() {
+  if (!announcer || !speaking()) return 0
+  const at = announcer.currentTime * 25
+  const i = Math.floor(at)
+  const first = parseInt(envelope[i] ?? '0',16)
+  const second = parseInt(envelope[i+1] ?? '0',16)
+  return (first + (second - first) * (at-i)) / 15
+}
+export function hasLine(key:string) {
+  return Object.hasOwn(clips,key)
+}
+export function speakLine(key:string, then?:string) {
+  quiet()
+  if (muted || !hasLine(key)) return
+  ambience.volume = .022
+  const line = recording.get(key) ?? new Audio('/assets/lines/' + key + '.ogg')
+  recording.delete(key)
+  envelope = clips[key]!
+  announcer = line
+  line.addEventListener('ended', () => {
+    if (announcer !== line) return
+    if (then) speakLine(then)
+    else quiet()
+  }, {once:true})
+  track(line,.9)
+}
+
+export function speaking() {
+  return !!announcer && !announcer.paused && !announcer.ended
+}
+
 function play(file: string, volume: number) {
   const clip = new Audio('/assets/audio/' + file + '.ogg')
+  return track(clip,volume)
+}
+
+function track(clip: HTMLAudioElement, volume: number) {
   clip.volume = volume
   playing.add(clip)
   clip.onended = () => playing.delete(clip)
-  void clip.play().catch(() => playing.delete(clip))
+  void clip.play().catch(() => {
+    playing.delete(clip)
+    if (announcer === clip) quiet()
+  })
   return clip
 }
 
@@ -49,7 +133,7 @@ const sounds = {
 }
 
 export function effect(name: keyof typeof sounds | 'step') {
-  if (muted) return
+  if (muted || silentScene) return
   if (name === 'step') {
     foot = 1 - foot
     play('footstep_carpet_00' + foot, .28)

@@ -78,8 +78,29 @@ export async function createArena(
       prop(mail, 0xe26142, i * .3 + side * .09, i * .28 + .04, .015, .22, .016, .01).rotation.z = side * .57
     }
   }
-  prop(appraisal, 0xb32119, 0, 0, 0, .51, .66, .13)
-  prop(appraisal, 0xffe1ac, 0, .07, .07, .35, .22, .01)
+  prop(appraisal, 0x974216, 0, 0, 0, 1.14, .83, .09)
+  prop(appraisal, 0xffe1ac, 0, 0, .05, 1.03, .72, .01)
+  for (const i of [-1, 0, 1]) {
+    prop(appraisal, i ? 0x185869 : 0x442634, i*.31, -.19, .07, .28, .28, .02)
+    const head = view.add(new T.SphereGeometry(.12), new T.MeshBasicMaterial({color:0xbf7853}))
+    head.position.set(i*.31, .09, .08)
+    appraisal.add(head)
+  }
+  const aid = evidenceCast()
+  function evidenceCast() {
+    return [combat.evidence?.logs, combat.evidence?.recording].map((enabled, index) => {
+      if (!enabled) return
+      const id = index === 0 ? 2 : 3
+      const friend = { person: undefined as typeof hero | undefined }
+      void loadPerson(id).then(person => {
+        if (disposed) return
+        friend.person = person
+        person.root.position.set(-.48, 0, -1.65)
+        view.actor(person)
+      }).catch(console.error)
+      return friend
+    })
+  }
   const shield = view.add(new T.RingGeometry(.57, .61, 48),
     new T.MeshBasicMaterial({ color: 0x66ffe1, transparent: true, opacity: .8, side: T.DoubleSide }))
   const burst = view.add(new T.RingGeometry(.95, 1, 64),
@@ -109,7 +130,10 @@ export async function createArena(
       label.style.left = incoming ? '22%' : '77%'
       label.style.color = incoming ? '#ff905f' : '#ffdf68'
     }
-    const t = Math.min(1, (time - impact) / balance.feedbackMs)
+    const elapsedHit = time - impact
+    const t = combat.outcome === 'win' && elapsedHit < balance.impactMs ?
+      elapsedHit / balance.impactMs * .35 :
+      Math.min(1, combat.outcome === 'win' ? .35 + (elapsedHit - balance.impactMs) / balance.feedbackMs : elapsedHit / balance.feedbackMs)
     const tell = combat.warning ? 1 - (combat.strikeAt - combat.elapsed) / combat.tellDuration : 0
     const sweep = incoming ? 0 : Math.sin(Math.min(1, t * 1.45) * Math.PI)
     const recoil = Math.sin(Math.max(0, Math.min(1, (t - (incoming ? 0 : .24)) * 2)) * Math.PI)
@@ -121,7 +145,19 @@ export async function createArena(
     hero.root.rotation.y = 1.15 + sweep * .34
     boss.root.rotation.y = -1.12 - (combat.phase === 0 ? tell * Math.PI * 2 : 0)
     hero.update(delta, 'Idle', false, true)
-    boss.update(delta, 'Idle', tell > 0, true)
+    boss.update(delta, combat.stunned ? 'Shrug' : 'Idle', tell > 0, true)
+    aid.forEach((ally, index) => {
+      const person = ally?.person
+      if (!person) return
+      person.root.visible = combat.phase === index + 1
+      if (person.root.visible) person.update(delta, combat.assisting ? 'Cheer' : 'Idle')
+    })
+    if (combat.stunned) boss.bend('Spine', .62)
+    if (combat.phase === 2 && combat.assisting) {
+      const fall = Math.max(0, (combat.proofUntil - combat.elapsed) / balance.proof.recordingMs * 3 - 2)
+      hero.root.position.y -= fall * .49
+      hero.bend('Spine', .8 * fall)
+    }
     hero.bend('Spine', .14 + .24 * sweep - (incoming ? .35 * recoil : 0), 0, -.22 * windup)
     hero.bend('RightArm', -.54 - sweep * 1.03 - guard * .42 - windup * 1.6)
     hero.bend('RightForeArm', -.61 - guard * .73 + .53 * sweep)
@@ -130,6 +166,12 @@ export async function createArena(
     hero.bend('RightUpLeg', -.23 - .44 * sweep)
     hero.bend('RightLeg', .38 + sweep * .36)
     boss.bend('Spine', -.4 * hit + .25 * tell)
+    if (combat.outcome === 'win') {
+      const fall = Math.min(1, Math.max(0, (elapsedHit - balance.impactMs) / balance.feedbackMs))
+      boss.root.rotation.z = -fall * 1.46
+      boss.root.position.set(.96 - fall * .94, fall*.2, -.15)
+      hero.bend('Spine', -.1 * fall)
+    }
     boss.bend('LeftArm', -.36 - tell * 1.5)
     boss.bend('LeftForeArm', -.6)
     boss.bend('RightArm', -.3 - tell)
@@ -146,18 +188,28 @@ export async function createArena(
       object.rotation.z = flight * (phase === 0 ? 6 : .4)
       object.rotation.y = phase === 0 ? tell * 7 : 0
     })
-    appraisal.position.y = 2.06 - flight * flight
+    if (combat.shielded && !appraisal.visible) {
+      appraisal.visible = true
+      appraisal.position.set(.82, .94, .32)
+    }
     burst.visible = blast && t < .8
     burst.position.set(-.65 + 2.85 * t, 1.06, .46)
     burst.scale.setScalar(.23 + t * 1.1)
     sheets.forEach((paper, i) => {
+      if (combat.assisting && combat.phase === 1 && !reduced.matches) {
+        const wave = (time / 880 + i / sheets.length) % 1
+        paper.visible = true
+        paper.position.set(-.55 + wave*1.7, 1.26 + Math.sin(wave*Math.PI)*.6 + Math.sin(i)*.28, wave*2 - 1.55)
+        paper.rotation.set(i, wave*6, i*.45)
+        return
+      }
       paper.visible = t < 1 && !reduced.matches
       const angle = i * 2.4
       paper.position.set((incoming ? -1 : 1) + Math.cos(angle) * t * 1.1,
         1.23 + (1.9 + Math.sin(angle)) * t - 2.34 * t * t, .5 + .26 * Math.cos(i))
       paper.rotation.set(t * i, i * .78, i + t * 6)
     })
-    label.style.opacity = String(1 - t)
+    label.style.opacity = String(combat.outcome==='win' && elapsedHit<balance.impactMs ? 0 : 1 - t)
     label.style.top = (29 - t * 22) + '%'
     timer.style.transform = 'scaleX(' + (tell ? 1 - tell : 0) + ')'
     const shake = reduced.matches ? 0 : Math.sin(t * 33) * recoil * .046

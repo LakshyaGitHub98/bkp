@@ -26,6 +26,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## Project Garuda audio
+
+- `lines/*.ogg` contains 49 original dialogue edits made with OpenAI Sound and fictional voices for this game. The dialogue is based on the supplied story bible. The amplitude data in `src/content/voice-levels.json` drives the characters’ mouths.
+- `audio/last-shot.mp3` is the final approximately 2.72 seconds of the user-supplied “family man season 2 office scene [hC-nLVHmAvY].mp3”, cut on MP3 frame boundaries. The supplier confirmed public redistribution permission for this game. Rights remain with the original owners. This clip is excluded from the CC0 list.
+
+## Office sound effects
+
 All audio below is CC0 1.0.
 
 - [Raymangold22, Typing - Model M 1986](https://commons.wikimedia.org/wiki/File:Typing_-_Model_M_1986.ogg) is the office keyboard recording in typing.ogg.

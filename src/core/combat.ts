@@ -4,7 +4,31 @@ type Strike = 'tap' | 'hold' | 'special'
 export type Feedback = Strike | 'block' | 'hit'
 export type Outcome = 'win' | 'lose'
 
+export type Evidence = { letter: boolean; logs: boolean; recording: boolean }
+
 export class Combat {
+  proofUntil = 0
+  readonly evidence?: Evidence
+  get shielded() { return this.phase === 2 && this.evidence && !this.evidence.recording }
+  get assisting() { return this.elapsed < this.proofUntil }
+  get stunned() { return this.assisting && this.phase === 0 }
+
+  #enterPhase() {
+    this.proofUntil = 0
+    if (!this.evidence) return
+    const proof = balance.proof
+    if (this.phase === 0 && this.evidence.letter) {
+      this.strikeAt += proof.stunMs
+      this.proofUntil = this.elapsed + proof.stunMs
+    } else if (this.phase === 1 && this.evidence.logs) {
+      this.bossHp -= proof.paperDamage
+      this.proofUntil = this.elapsed + proof.stunMs
+    } else if (this.phase === 2 && this.evidence.recording) {
+      this.strikeAt += proof.recordingMs
+      this.proofUntil = this.elapsed + proof.recordingMs
+      this.readyAt = this.proofUntil
+    }
+  }
   playerHp = balance.maxHp
   bossHp = balance.maxHp
   meter: number
@@ -28,10 +52,12 @@ export class Combat {
   feedbackUntil = 0
   #assist: number
 
-  constructor(startingMeter: number, losses: number) {
+  constructor(startingMeter: number, losses: number, evidence?: Evidence) {
+    this.evidence = evidence
     this.meter = Math.max(0, Math.min(startingMeter, balance.maxStartingMeter))
     this.#assist = losses >= balance.assistAfterLosses ? balance.assistTellMultiplier : 1
     this.strikeAt = this.#nextStrike()
+    this.#enterPhase()
   }
 
   get phase() {
@@ -78,8 +104,11 @@ export class Combat {
   #strike(kind: Strike) {
     if (!this.canAttack) return false
     const attack = balance[kind]
-    this.bossHp = Math.max(0, this.bossHp - attack.damage)
+    const before = this.phase
+    const damage = this.shielded ? Math.ceil(attack.damage * balance.proof.shieldScale) : attack.damage
+    this.bossHp = Math.max(0, this.bossHp - damage)
     this.readyAt = this.elapsed + attack.recoveryMs
+    if (this.phase !== before) this.#enterPhase()
     if ('meter' in attack) this.#addMeter(attack.meter)
     else this.meter = 0
     this.#signal(kind)

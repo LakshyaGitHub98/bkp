@@ -1,5 +1,7 @@
+import { storyMode } from './scenes/campaign'
+import { tagline } from './content/chapters'
 import { portrait } from './scenes/portrait'
-import { unlock, mute, quiet, announce, effect } from './services/audio'
+import { mute, quiet, announce, effect, roomSilent } from './services/audio'
 
 const sound = document.createElement('button')
 sound.className = 'sound'
@@ -27,7 +29,7 @@ function button(label: string, action: () => void, primary = false) {
   control.textContent = label
   if (primary) control.className = 'primary'
   control.addEventListener('click', () => {
-    unlock()
+    roomSilent(false)
     effect('click')
     action()
   })
@@ -68,7 +70,7 @@ function show(id: string) {
   const node = getNode(id)
   if (id === startNode) announce('begin')
   if (id === 'fight') announce('fight')
-  if (id === 'ending_win') announce('you_win')
+  if (id === 'ending_win') roomSilent(true)
   if (id === 'ending_lose') announce('game_over')
   if (id === 'ending_walk') effect('exit')
   if (id === startNode) startingMeter = 0
@@ -114,8 +116,14 @@ function rush() {
 
 function home() {
   quiet()
-  card('The office opens at 9', 'Corporate Kalesh', 'Jo office mein nahi bol paaye, yahan bol do.', [
-    button('Office rush · 3D', rush, true),
+  roomSilent(true)
+  card('Synergix Solutions   /   Project Garuda', 'Corporate Kalesh', tagline, [
+    button('Play story · Day 1', () => {
+      dispose?.()
+      dispose = undefined
+      storyMode(screen, home)
+    }, true),
+    button('Office rush · 3D', rush),
     button('Start shift', () => show(startNode)),
     button('Skip to choice', () => { startingMeter = 0; show('fired') }),
   ])

@@ -23,11 +23,23 @@ test('touch can play the office story and choose Silent Exit', async ({ browser 
 })
 
 test('keyboard can win with attacks, blocks and Blast', async ({ page }) => {
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      if (this.src.endsWith('/last-shot.mp3')) {
+        this.addEventListener('playing',()=>{document.body.dataset.shot='played'},{once:true})
+        document.body.dataset.wins = String(Number(document.body.dataset.wins ?? 0) + 1)
+      }
+      return play.call(this)
+    }
+  })
   await page.clock.install()
   await page.goto('/')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(page.getByRole('button',{name:'Skip to choice'})).toBeFocused()
   await page.keyboard.press('Enter')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
@@ -37,6 +49,7 @@ test('keyboard can win with attacks, blocks and Blast', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.locator('canvas')).toBeVisible()
 
+  await expect(page.locator('body')).not.toHaveAttribute('data-wins')
   const boss = page.getByRole('progressbar', { name: 'Boss health' })
   await page.keyboard.press('j')
   await expect(boss).toHaveAttribute('value', '94')
@@ -59,6 +72,8 @@ test('keyboard can win with attacks, blocks and Blast', async ({ page }) => {
     await page.keyboard.up('k')
   }
   await expect(page.getByRole('heading', { name: 'New Boss' })).toBeVisible()
+  await expect(page.locator('body')).toHaveAttribute('data-wins','1')
+  await expect(page.locator('body')).toHaveAttribute('data-shot','played')
 })
 
 test('touch attacks work and a defeat can immediately rematch', async ({ browser }) => {

@@ -1,4 +1,6 @@
-import { readFile } from 'node:fs/promises'
+import { chapters, suspects, titles } from '../src/content/chapters.ts'
+import { endings as campaignEnds, argumentsList, cast } from '../src/content/demo-day.ts'
+import { readFile, readdir } from 'node:fs/promises'
 import { balanceSchema, storySchema, stringsSchema } from '../src/content/schema.ts'
 
 async function read(name) {
@@ -41,4 +43,23 @@ for (const entry of story.entries) visit(entry)
 if (endings.size !== 3 || visited.size !== Object.keys(story.nodes).length) {
   throw new Error('Every story node and exactly three endings must be reachable')
 }
-console.log('Content valid. All three endings are reachable.')
+const campaign = [...chapters.flat(), ...suspects, ...Object.values(campaignEnds).flat()]
+const ids = new Set()
+const flags = new Set(['caught'])
+for (const scene of campaign) {
+  if (!scene.text.trim() || !Object.hasOwn(cast, scene.who) || ids.has(scene.id)) throw Error('Invalid scene '+scene.id)
+  if (scene.when && !flags.has(scene.when)) throw Error('Impossible condition: '+scene.when)
+  scene.options?.forEach((_,i)=>flags.add(scene.id+i))
+  ids.add(scene.id)
+}
+if (titles.length!==4 || chapters.length!==4 || Object.keys(campaignEnds).length!==3) throw Error('Incomplete campaign')
+for (const [key] of argumentsList) ids.add(key)
+ids.add('speaker')
+ids.add('proof')
+const levels=await read('voice-levels.json')
+const clips=await readdir(new URL('../public/assets/lines/',import.meta.url))
+for (const [key, samples] of Object.entries(levels)) {
+  if (!ids.has(key) || !clips.includes(key+'.ogg') || !/^[0-9a-f]+$/.test(samples)) throw Error('Invalid voice clip '+key)
+}
+if (clips.length!==Object.keys(levels).length) throw Error('Unmapped voice clip')
+console.log('Content valid. All three arcade endings reachable. Checked '+campaign.length+' campaign scenes and '+clips.length+' voice clips.')

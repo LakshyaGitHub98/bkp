@@ -15,6 +15,7 @@ export const bounds = { left: -11, right: 11, back: -2, front: 47 }
 export class Rush {
   constructor(private readonly autoEnter = true) {}
 
+  destination?: {x:number; z:number}
   get atCabin() {
     return this.collected === files.length && this.distance < 1.22
   }
@@ -51,7 +52,7 @@ export class Rush {
 
   shield = false
   get target() {
-    return files[this.collected] ?? cabin
+    return this.destination ?? files[this.collected] ?? cabin
   }
   get distance() {
     return Math.hypot(this.x - this.target.x, this.z - this.target.z)
@@ -94,7 +95,7 @@ export class Rush {
         this.boost = 0
       }
     }
-    if (this.distance < 1.22) {
+    if (!this.destination && this.distance < 1.22) {
       if (this.collected < files.length) {
         this.collected++
         this.boost = 1.5
