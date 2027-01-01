@@ -9,7 +9,7 @@ const sources = new Map<number, ReturnType<GLTFLoader['loadAsync']>>()
 export function loadPerson(id: number) {
   let source = sources.get(id)
   if (!source) {
-    source = loader.loadAsync('/assets/cast/' + files[id] + '.glb')
+    source = loader.loadAsync(import.meta.env.BASE_URL + 'assets/cast/' + files[id] + '.glb')
     sources.set(id, source)
     source.catch(() => sources.delete(id))
   }
