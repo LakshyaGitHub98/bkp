@@ -2,6 +2,27 @@ import { chapters, suspects, titles } from '../src/content/chapters.ts'
 import { endings as campaignEnds, argumentsList, cast } from '../src/content/demo-day.ts'
 import { readFile, readdir } from 'node:fs/promises'
 import { balanceSchema, storySchema, stringsSchema } from '../src/content/schema.ts'
+import { tasks, locations, puzzles, endings as v2Ends, intro } from '../src/content/night-shift.ts'
+import { cast as voices, effects } from '../src/content/sound.ts'
+const audio=await readdir(new URL('../public/assets/audio/',import.meta.url))
+for (const [name,row] of Object.entries(effects)) {
+  if (row[3] && !audio.includes(row[3]+'.ogg')) throw Error('Missing layer for '+name)
+}
+const routes=['walk','lose','neha','self','silence','chair','credits','sting']
+for(const section of routes) if(!v2Ends[section]?.length) throw Error('Missing V2 outcome '+section)
+const lines=[...intro,...tasks.flatMap(task=>task.lines),...Object.values(v2Ends).flat()]
+for (const [who,text] of lines) {
+  if (!text.trim() || !(Object.hasOwn(voices,who) || ['Office','CCTV','Phone','Audit'].includes(who))) throw Error('Invalid V2 line '+who)
+}
+for (const task of tasks) {
+  if (!task.lines.length || !task.goal || !Object.hasOwn(locations,task.place)) throw Error('Invalid V2 task '+task.goal)
+  if (task.challenge && !['rocky','choice'].includes(task.challenge)) {
+    const [,options,right]=puzzles[task.challenge]
+    if (!options[right]) throw Error('Missing answer for '+task.goal)
+  }
+}
+if (tasks.at(-1)?.challenge!=='choice' || new Set(tasks.map(t=>t.chapter)).size!==5) throw Error('Incomplete V2 arc')
+console.log('V2 content valid. Checked '+tasks.length+' quests, '+lines.length+' lines and '+routes.length+' ending sections.')
 
 async function read(name) {
   return JSON.parse(await readFile(new URL('../src/content/' + name, import.meta.url), 'utf8'))

@@ -10,6 +10,8 @@ The checked-in [SCRIPT.md](SCRIPT.md) is byte-for-byte identical to GAME_V2.md. 
 
 ## Cold open and prologue
 
+Implementation note for playtesting. The current prologue, three morning interactions, dismissal, walk-away and defeat text, billing line, chair conversation and credits in `src/content/night-shift.ts` and `src/content/greybox-copy.ts` are draft writing where the intended SCRIPT.md was unavailable. The rooftop and audit outcomes follow STORY_SUSPENSE.md. The game uses Family Mode by default, including substitutions for insults targeting family members in the original draft.
+
 Thursday, 3:12 AM. CCTV shows someone in a grey hoodie at Arjun Mishra's desk. His card is used and the client data disappears. The face is obscured. Khanna accuses Arjun over the footage. Cut to black. **72 ghante pehle.**
 
 The SSB prologue sets up Arjun's Army ambition and his struggle with low mood. Keep the chai-sutta and “Kal” beats in this arc. The unfinished Territorial Army form becomes a deadline in Chapter 4. The script and mechanics for these scenes remain open.

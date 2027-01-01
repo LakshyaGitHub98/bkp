@@ -36,8 +36,9 @@ export class KhannaFight extends GreyboxFight {
     return 1 - (this.strikeAt - this.time) / this.tellLength
   }
 
-  constructor(readonly losses = 0) {
+  constructor(readonly losses = 0, readonly rocky = false) {
     super()
+    if (rocky) this.bossHp = rules.rocky.hp
     this.assist = rules.attempts[Math.min(losses, rules.attempts.length - 1)]!
     this.gussa = this.assist.gussa
   }
@@ -60,6 +61,7 @@ export class KhannaFight extends GreyboxFight {
   }
 
   get nearby() {
+    if (this.rocky) return
     return props.find(key => {
       const prop = rules.props[key]
       return !this.used.has(key) && Math.hypot(this.player.x - prop.x, this.player.z - prop.z) <= rules.pickupRange
@@ -73,7 +75,7 @@ export class KhannaFight extends GreyboxFight {
 
   get reach() { return this.opponent.range }
   protected override get opponent() {
-    const config = rules.threats[this.threat]
+    const config = this.rocky ? rules.rocky : rules.threats[this.threat]
     const speed = this.slowed ? rules.slowFactor : 1
     const bonus = this.interns ? rules.internBonus : 0
     return {
@@ -108,6 +110,11 @@ export class KhannaFight extends GreyboxFight {
 
   protected override damageBoss(damage: number) {
     const prior = this.bossHp
+    if (this.rocky) {
+      super.damageBoss(damage)
+      this.lastDamage = prior - this.bossHp
+      return
+    }
     const floor = this.round === 3 ? 1 : balance.phases[this.round - 1]!.minHp - 1
     this.bossHp = Math.max(floor, this.bossHp - damage)
     this.lastDamage = prior - this.bossHp

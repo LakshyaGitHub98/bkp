@@ -58,9 +58,11 @@ export class Person {
     joint.quaternion.premultiply(frame.clone().multiply(delta).multiply(frame.invert()))
   }
 
-  hand() {
-    return this.bones.get('RightHand')?.getWorldPosition(new T.Vector3())
+  joint(name:string) {
+    return this.bones.get(name)?.getWorldPosition(new T.Vector3())
   }
+
+  hand(side='Right') { return this.joint(side+'Hand') }
 
   update(dt: number, motion: string, speaking = false, angry = false, mouth?: number) {
     for (const [joint, rotation] of this.rest) joint.quaternion.copy(rotation)

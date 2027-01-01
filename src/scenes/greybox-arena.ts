@@ -9,14 +9,14 @@ import { officeProp } from './fight-props'
 const rules = balance.khanna
 const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
-export async function greyboxArena(canvas: HTMLCanvasElement) {
+export async function greyboxArena(canvas: HTMLCanvasElement, rocky = false) {
   const [arjun, khanna, neha, internA, internB] = await Promise.all([
-    loadPerson(0), loadPerson(1), loadPerson(2), loadPerson(3), loadPerson(4),
+    loadPerson(0), loadPerson(rocky ? 3 : 1), loadPerson(2), loadPerson(3), loadPerson(4),
   ])
-  const view = stage(canvas, 42)
+  const view = stage(canvas, 42, true)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   view.scene.background = new T.Color(0xe8ad78)
-  view.room(boardroom())
+  view.room(boardroom(rocky))
   for (const person of [arjun, khanna, neha, internA, internB]) view.actor(person)
   function halo(color: number) {
     const mesh = view.add(new T.RingGeometry(.39,.42,48), new T.MeshBasicMaterial({color}))
@@ -32,7 +32,7 @@ export async function greyboxArena(canvas: HTMLCanvasElement) {
   const heroRing = halo(0x68f7df)
   const bossRing = halo(0xfa7751)
   const wave = halo(0xffe58c)
-  const objects = props.map(key => ({key, mesh:officeProp(view,key), ring:halo(0xe9bb68)}))
+  const objects = (rocky ? [] : props).map(key => ({key, mesh:officeProp(view,key), ring:halo(0xe9bb68)}))
   const chair = officeProp(view,'chair')
   const laptop = officeProp(view,'laptop')
   const paper = Array.from({length:12}, () => view.add(new T.PlaneGeometry(.12,.18),
@@ -129,7 +129,7 @@ export async function greyboxArena(canvas: HTMLCanvasElement) {
       }
     }
     for (const [key,mesh] of [['chair',chair],['laptop',laptop]] as const) {
-      mesh.visible = fight.warning && fight.threat===key
+      mesh.visible = !rocky && fight.warning && fight.threat===key
       const flight = clamp((tell-.55)/.45)
       mesh.position.set(boss.x-dx*flight,.65+Math.sin(flight*Math.PI)*.5,boss.z-dz*flight+.14)
       mesh.rotation.set(.24,tell*6,.2)

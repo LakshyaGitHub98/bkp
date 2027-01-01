@@ -7,16 +7,19 @@ import './sound.css'
 import { fightSound } from './fight-sound'
 import { stopSound, volumeControl } from '../services/game-sound'
 
-export async function mountGreybox(root: HTMLElement, exit: () => void, losses = 0) {
+type Match = {rocky:boolean; result:(won:boolean)=>void; react:()=>string|undefined}
+export async function mountGreybox(root: HTMLElement, exit: () => void, losses = 0, match?:Match) {
   const rules = balance.greybox
-  const fight = new KhannaFight(losses)
+  const rocky = !!match?.rocky
+  const intro = rocky ? copy.rocky : copy.intro
+  const fight = new KhannaFight(losses,rocky)
   const panel = document.createElement('section')
   panel.className = 'fight-lab'
   panel.innerHTML = `
     <header><h1 tabindex="-1"></h1><strong class="round"></strong><button data-exit type="button">Exit</button></header>
     <div class="lab-hud">
       <label>Arjun <progress aria-label="Your HP"></progress></label>
-      <label>Khanna <progress aria-label="Opponent HP"></progress></label>
+      <label>${rocky?'Rocky':'Khanna'} <progress aria-label="Opponent HP"></progress></label>
       <label>Stamina <progress aria-label="Stamina"></progress></label>
       <label>Gussa <progress aria-label="Gussa"></progress></label>
     </div>
@@ -44,14 +47,14 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
   root.replaceChildren(panel)
   panel.append(volumeControl())
   const heading = panel.querySelector('h1')!
-  heading.textContent = copy.title
+  heading.textContent = match ? '3:12 AM' : copy.title
   heading.focus({ preventScroll: true })
   panel.querySelector('.lab-keys')!.textContent = copy.keys
   const status = panel.querySelector('.lab-cue')!
-  status.textContent = copy.intro
+  status.textContent = intro
   const warning = panel.querySelector<HTMLElement>('.lab-warning')!
   const bars = panel.querySelectorAll('progress')
-  const max = [balance.maxHp, balance.maxHp, rules.stamina.max, balance.maxMeter]
+  const max = [balance.maxHp, fight.bossHp, rules.stamina.max, balance.maxMeter]
   bars.forEach((bar, index) => {
     bar.max = max[index]!
     bar.value = bar.max
@@ -69,7 +72,7 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
   const specialText = special.querySelector('b')!
   let scene: Awaited<ReturnType<typeof greyboxArena>>
   try {
-    scene = await greyboxArena(canvas)
+    scene = await greyboxArena(canvas,rocky)
     if (!panel.isConnected) return scene.destroy()
     loading.remove()
     canvas.hidden = false
@@ -219,8 +222,19 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
     if (element.textContent !== value) element.textContent = value
   }
 
+  let lastImpact: KhannaFight['impact']
+  let quip = ''
+  let hideAt = 0
   function paintRound() {
-    setText(round, fight.round + '/3 · ' + copy.rounds[fight.round - 1])
+    if (match && lastImpact !== fight.impact) {
+      lastImpact = fight.impact
+      const line = match.react()
+      if (line) {
+        quip = line
+        hideAt = fight.time+1500
+      }
+    }
+    setText(round, rocky ? copy.terrace : fight.round + '/3 · ' + copy.rounds[fight.round - 1])
     const name = fight.specialName
     const held = fight.held
     const nearby = fight.nearby
@@ -234,7 +248,7 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
     setText(special.querySelector('span')!, ready ? 'Q' : 'Q · ' + balance.khanna.specialCost + ' Gussa')
     caption.hidden = !fight.transitionMs && !fight.finishing && (fight.time >= 2000 || fight.round !== 1 || !!fight.impact)
     if (!caption.hidden) setText(caption,fight.finishing ? copy.finisher :
-      fight.round === 1 ? copy.intro : fight.round === 3 && fight.transitionProgress < .25 ? copy.recordingIntro : copy.story[fight.round-1]!)
+      fight.round === 1 ? intro : fight.round === 3 && fight.transitionProgress < .25 ? copy.recordingIntro : copy.story[fight.round-1]!)
     const event = fight.impact
     impact.hidden = !event || fight.time-event.time >= balance.khanna.reactionMs || !caption.hidden
     if (event && !impact.hidden) {
@@ -242,8 +256,8 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
       const label = words[event.kind] ?? ''
       setText(impact, label + (event.damage ? ' −' + event.damage : ''))
     }
-    setText(warning, copy.threats[fight.threat])
-    const cue = fight.cue ? copy.cues[fight.cue] : losses ? copy.assist : copy.intro
+    setText(warning, rocky ? copy.fist : copy.threats[fight.threat])
+    const cue = fight.time < hideAt ? quip : fight.cue ? copy.cues[fight.cue] : losses ? copy.assist : intro
     const next = fight.transitionMs ? copy.counters[fight.round-1]! : fight.charged ? copy.ready : fight.finishReady ? copy.finishHint :
       fight.grabbed ? copy.impactGrab : fight.slowed ? copy.slowed :
       fight.stunned && !fight.transitionMs ? copy.stunned : cue
@@ -263,13 +277,14 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
       scene.draw(fight)
       if (fight.outcome) {
         warning.hidden = true
-        status.textContent = fight.outcome === 'win' ? copy.win : copy.lose
+        status.textContent = fight.outcome === 'win' ? rocky ? copy.rooftop : copy.win : copy.lose
         const retry = document.createElement('button')
         retry.type = 'button'
-        retry.textContent = 'Retry'
+        retry.textContent = match && (fight.outcome==='win' || !rocky) ? copy.continue : 'Retry'
         retry.onclick = () => {
           stop()
-          void mountGreybox(root, exit, fight.outcome === "lose" ? losses + 1 : 0)
+          if (match && (!rocky || fight.outcome==='win')) return match.result(fight.outcome==='win')
+          void mountGreybox(root, exit, fight.outcome === "lose" ? losses + 1 : 0, match)
         }
         panel.querySelector('.lab-input')!.replaceChildren(retry)
         retry.focus()

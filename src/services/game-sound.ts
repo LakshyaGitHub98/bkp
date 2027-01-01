@@ -168,7 +168,14 @@ export function score(next?: Track) {
   timer = window.setInterval(schedule,55)
 }
 
+export function stopVoice() {
+  if (!context) return
+  voice.disconnect()
+  music.gain.cancelScheduledValues(context.currentTime)
+  music.gain.setTargetAtTime(1,context.currentTime,.12)
+}
+
 export function stopSound() {
+  stopVoice()
   score()
-  if (context) voice.disconnect()
 }

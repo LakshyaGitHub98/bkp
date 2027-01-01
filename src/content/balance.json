@@ -19,6 +19,7 @@
   "finalShotMs": 2850,
   "shotTimeoutMs": 5200,
   "khanna": {
+    "rocky": { "hp": 38, "range": 1.45, "damage": 9, "tellMs": 850, "recoverMs": 880 },
     "freezeMs": 60, "reactionMs": 360, "throwMs": 530, "throwDistance": 2.2,
     "grabRange": 1.35, "grabMs": 1900, "grabCost": 22, "throwDamage": 12,
     "pickupRange": 0.94, "propGussa": 12, "throwStunMs": 900,

@@ -1,0 +1,39 @@
+.shift {position:relative;width:100%;height:100dvh;overflow:hidden;background:radial-gradient(ellipse at 70% 5%,#315461,transparent 64%),linear-gradient(168deg,#111924,#0d1e27 70%);color:#fff7e9;font:600 16px/1.38 system-ui}
+.shift button {font:700 15px system-ui;border-radius:12px;padding:10px 14px;min-height:44px;background:#254351;color:#fff}
+.shift .topline {display:flex;align-items:center;gap:10px;position:absolute;top:0;left:0;right:0;padding:8px 10px;background:#071d28eb;min-height:62px}
+.shift .topline b {flex:1;font-size:14px}
+.shift .mix-volume {width:70px;position:fixed;bottom:5px;left:12px;z-index:3}
+body:has(.shift) .sound {top:auto;bottom:5px;min-height:36px}
+.shift .world,.shift canvas {position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.shift .world:empty::before {content:"03:12";font:900 clamp(90px,21vw,210px)/1 system-ui;letter-spacing:-.09em;color:#fff1;position:absolute;left:50%;top:18%;transform:translateX(-50%)}
+.shift .reading > :not(canvas) {display:none}
+.shift .quest,.shift .phone,.shift .pin,.shift .go,.shift .chat,.shift .run,.shift .hint,.shift .quip {position:absolute}
+.shift .quest {background:#061922ea;left:10px;top:72px;padding:9px 14px;border-radius:12px;max-width:68%}
+.shift .quest small {display:block;color:#ffc375}
+.shift .phone {top:72px;right:10px}
+.shift .go,.shift .chat,.shift .run {bottom:66px;right:14px;min-width:136px;touch-action:none}
+.shift .run {bottom:120px;background:#0f242ce8}
+.shift .chat {bottom:174px;border-radius:18px 18px 3px 18px;background:#fff1d9;color:#122c38;max-width:58%}
+.shift .scene-panel:has(p:not(:empty)) {border-radius:5px 22px 22px 22px}
+.shift .hint {bottom:46%;left:8px;color:white;text-shadow:1px 1px 3px black;font-size:12px}
+.shift .pin {transform:translate(-50%,-100%);border-radius:12px;background:#07242bdf;color:#ffdd99;font-size:13px;padding:6px}
+.shift .go.near,.shift .choices button:first-child {background:#ffbc60;color:#201b18}
+.shift .scene-panel {position:absolute;bottom:52px;left:50%;transform:translateX(-50%);width:min(94%,540px);max-height:calc(100dvh - 122px);overflow:auto;background:#0b202bf7;border:1px solid #506471;border-radius:18px;padding:16px;box-shadow:0 10px 45px #0006}
+.shift .scene-panel::before {content:"";position:absolute;top:0;left:26px;width:40px;height:3px;background:#ffba62}
+.shift .scene-panel h2 {color:#ffc577;font:750 18px/1.2 system-ui;margin:2px 0 9px}
+.shift .scene-panel p {margin:0 0 16px;white-space:pre-line;font:600 clamp(18px,2.6vw,24px)/1.36 system-ui}
+.shift .scene-panel p:empty {display:none}
+.shift .choices {display:grid;gap:7px}
+.shift .choices:has(button:nth-child(4)) {grid-template-columns:1fr 1fr}
+.shift .feed {position:relative;max-width:720px;margin:auto}
+.shift .world > .feed {top:13%}
+.shift svg {width:100%;display:block;filter:grayscale(.4)}
+.shift .feed::after {content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0001 0 2px,transparent 2px 4px);pointer-events:none}
+.shift .feed small {display:block;font-size:13px;color:#fff}
+.shift .scene-panel:has(svg) {padding:10px}
+.shift .scene-panel section button {width:100%;margin:4px 0}
+.shift .quip {top:23%;left:50%;transform:translateX(-50%) rotate(-3deg);background:#ffcc67;color:#172632;font-weight:900;padding:8px 14px;max-width:86%;width:max-content;border-radius:5px;pointer-events:none;z-index:2}
+.shift progress {width:100%}
+@media (pointer:coarse) {.shift .hint {display:none}}
+@media (min-width:760px) {.shift .world>.feed {width:56vw;top:9%}.shift .go,.shift .run,.shift .chat {right:7%;min-width:165px}}
+@media(prefers-reduced-motion:no-preference){.shift .angry {animation:shout .105s linear 7}.shift .scene-panel p:not(.angry) {animation:raise-caption .2s ease-out}}

@@ -31,7 +31,7 @@ function button(label: string, action: () => void, primary = false) {
   control.textContent = label
   if (primary) control.className = 'primary'
   control.addEventListener('click', () => {
-    if (action !== practice) {
+    if (action !== practice && action !== campaign) {
       roomSilent(false)
       effect('click')
     }
@@ -118,6 +118,15 @@ function rush() {
   })
 }
 
+function campaign() {
+  roomSilent(true)
+  startSound()
+  sfx('ui')
+  card('03:12 AM','Opening…','',[])
+  void import('./scenes/night-shift').then(({nightShift})=>nightShift(screen,home))
+    .catch(()=>card('03:12 AM','Could not load','',[button('Retry',campaign)]))
+}
+
 function practice() {
   startSound()
   score('office')
@@ -139,7 +148,7 @@ function home() {
   quiet()
   roomSilent(true)
   card('Synergix Solutions   /   Project Garuda', 'Corporate Kalesh', tagline, [
-    button('V2 Fight Lab', practice, true),
+    button('Play V2 · 3:12 AM', campaign, true),
     button('Play story · Day 1', () => {
       dispose?.()
       dispose = undefined
@@ -148,6 +157,7 @@ function home() {
     button('Office rush · 3D', rush),
     button('Skip to choice', () => { startingMeter = 0; show('fired') }),
     button('Start shift', () => show(startNode)),
+    button('V2 Fight Lab', practice),
   ])
 }
 

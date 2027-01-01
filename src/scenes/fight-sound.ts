@@ -16,7 +16,7 @@ export function fightSound(fight: KhannaFight, caption: HTMLElement) {
   let round = 1
   let recording = false
   score('fight')
-  mumble('Khanna',copy.intro,false,2)
+  mumble(fight.rocky ? 'Rocky' : 'Khanna',fight.rocky ? copy.rocky : copy.intro,false,2)
   return () => {
     if (fight.outcome) {
       stopSound()
@@ -46,7 +46,7 @@ export function fightSound(fight: KhannaFight, caption: HTMLElement) {
     }
     if (!fight.transitionMs && !fight.finishing) score('fight')
     caption.classList.toggle('angry',fight.finishing || round === 2)
-    if (fight.warning && !warning) sfx(fight.threat === 'interns' ? 'ui' : fight.threat)
+    if (fight.warning && !warning) sfx(fight.rocky ? 'dodge' : fight.threat === 'interns' ? 'ui' : fight.threat)
     if (fight.dodging && !dodge) sfx('dodge')
     const grip = fight.grabbed || !!fight.held
     if (grip && !holding) sfx('grab')

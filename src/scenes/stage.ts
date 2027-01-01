@@ -2,9 +2,12 @@ import * as T from 'three'
 import type { Mesh } from './renderer'
 import type { Person } from './cast'
 
-export function stage(canvas: HTMLCanvasElement, fov: number) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true })
-  renderer.setPixelRatio(Math.min(1.5, devicePixelRatio))
+export function stage(canvas: HTMLCanvasElement, fov: number, adaptive = false) {
+  const handheld = adaptive && matchMedia('(max-width: 740px)').matches
+  const renderer = new T.WebGLRenderer({ canvas, antialias: !handheld, alpha: true })
+  renderer.setPixelRatio(Math.min(handheld ? 1 : 1.5, devicePixelRatio))
+  let sample = performance.now()
+  let frames = 0
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(fov, 1, .06, 95)
   const sun = new T.DirectionalLight(0xffe2c2, 2.15)
@@ -55,6 +58,13 @@ export function stage(canvas: HTMLCanvasElement, fov: number) {
     shade.position.y = .033
   }
   function draw() {
+    if (handheld && ++frames===20) {
+      const elapsed = performance.now()-sample
+      if (elapsed > 740) renderer.setPixelRatio(Math.max(.75, renderer.getPixelRatio()-.125))
+      if (elapsed < 415) renderer.setPixelRatio(Math.min(1, renderer.getPixelRatio()+.125))
+      sample = performance.now()
+      frames = 0
+    }
     const w = canvas.clientWidth
     const h = canvas.clientHeight
     if (!w || !h) return

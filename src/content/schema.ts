@@ -35,6 +35,7 @@ export const balanceSchema = z.object({
   finalShotMs: positive,
   shotTimeoutMs: positive,
   khanna: z.object({
+    rocky: z.object({hp: positive, range: distance, damage: positive, tellMs: positive, recoverMs: positive}),
     freezeMs: positive, reactionMs: positive, throwMs: positive, throwDistance: distance,
     grabRange: distance, grabMs: positive, grabCost: positive, throwDamage: positive,
     pickupRange: distance, propGussa: positive, throwStunMs: positive,

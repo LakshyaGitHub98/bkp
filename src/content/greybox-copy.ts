@@ -2,6 +2,11 @@ import type { FightCue } from '../core/greybox-fight'
 
 export const greyboxCopy = {
   title: 'V2 Fight Lab',
+  rocky: 'Rocky: “Haath hata, Arjun!”',
+  terrace: 'Terrace · Rocky',
+  fist: 'Punch · Block',
+  continue: 'Aage →',
+  rooftop: 'Rocky ne envelope khol diya.',
   recordingIntro: 'Neha: “Arjun, ye sun.”',
   intro: 'Khanna: “Kursi meri hai. Slides pe naam bhi mera hoga.”',
   rounds: ['Kursi No. 14', 'Reply All', 'Hum Family Hain'],

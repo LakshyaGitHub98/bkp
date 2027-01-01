@@ -1,5 +1,15 @@
 # Corporate Kalesh
 
+## Play V2 · 3:12 AM
+
+Start with **Family Mode** for censored subtitles and beeps. **Kalesh Mode** requires an adult confirmation each session. The prologue is skippable. Its morning tasks can also be deferred with **Kal**.
+
+Use WASD or the joystick to walk, Q/E or horizontal drag to turn and Shift or Run to sprint. Tap **Walk there** or press T for a guided route. Move manually to cancel. At the destination tap **Interact** or press T. Use F for nearby coworkers. **Phone** opens your notes. Use Tab and Enter for dialogue and puzzles. Escape leaves the campaign. Progress is in memory for this playthrough.
+
+Explore all five chapters, pause the CCTV recording, and use the evidence to choose a suspect. After the terrace encounter, the final boardroom fight uses the Fight Lab controls below. The auditor accepts an answer for ten seconds. Stay through the credits. You can replay the final choice or rematch after defeat.
+
+See [the story reference](docs/CANON.md) for spoilers. Run `npm run build`, then `npm run preview -- --port 5199` and `node scripts/phone-profile.mjs` to measure a local production build. The script accepts another local preview URL as its first argument.
+
 ## V2 Fight Lab
 
 Open **V2 Fight Lab** for the three-round boardroom fight. Move with WASD, tap J to punch, hold J for a heavy hit, kick with K, tap L to parry, hold L to block and dodge with Space. Use E to grab or pick up a prop and press it again to throw or use it. Q triggers the special shown on screen. The joystick and action buttons work on touchscreens.
