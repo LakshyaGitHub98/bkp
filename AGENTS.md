@@ -39,7 +39,7 @@ npm run build
 
 ## Workflow
 
-1. One task per branch and pull request, kept small.
+1. Use develop as the trunk. Integrate small, tested changes frequently. If review is needed, use a short-lived branch for one task and target develop in the pull request.
 2. For non-trivial work, state a short plan first.
 3. Add or update tests for every change in `core/`.
 4. Before finishing, run typecheck, lint, test, validate:content and build.
