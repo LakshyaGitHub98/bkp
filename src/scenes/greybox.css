@@ -1,53 +1,58 @@
+.screen:has(.fight-lab) {
+  background: linear-gradient(140deg,#20333b,#0b151d 66%);
+  place-items:center;
+}
 .fight-lab {
-  display: grid;
-  gap: 9px;
-  width: min(100%, 760px);
-  margin-inline: auto;
-  padding: 14px 12px 54px;
-  background: #11212a;
-  color: #fff8e9;
-  border-radius: 10px;
+  width:min(100%,1080px);
+  padding:12px 12px 44px;
+  display:grid;
+  gap:8px;
+  color:#fff7e5;
+  font:600 14px/1.25 "Segoe UI",sans-serif;
 }
-.fight-lab header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.fight-lab h1 { margin: 0; font: 750 clamp(21px, 6vw, 30px)/1.15 system-ui; color: inherit; text-transform: none; }
-.fight-lab header button { min-height: 44px; padding: 8px 15px; }
-body:has(.fight-lab) .sound { top: auto; bottom: 8px; }
-.lab-hud { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 14px; }
-.lab-hud label { display: grid; grid-template-columns: 64px 1fr; align-items: center; font-size: .78rem; font-weight: 650; }
-.lab-hud progress { width: 100%; height: 9px; color: #7de3d1; }
-.lab-hud label:nth-child(2) progress { color: #f49576; }
-.lab-hud label:nth-child(3) progress { color: #a6d77a; }
-.lab-hud label:nth-child(4) progress { color: #f7bf72; }
-.lab-view {
-  position: relative;
-  height: clamp(222px, 43svh, 435px);
-  overflow: hidden;
-  border: 1px solid #52707d;
-  border-radius: 8px;
-}
-.lab-view canvas { display: block; width: 100%; height: 100%; }
-.lab-warning { position: absolute; inset: 8px 0 auto; margin: 0; text-align: center; color: #ffbc85; font-weight: 800; }
-.lab-cue { min-height: 22px; margin: 0; font-size: .94rem; font-weight: 650; }
-.lab-input { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
-.lab-stick {
-  flex: 0 0 92px;
-  height: 92px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: #233a46;
-  border: 1px solid #7b99a5;
-  touch-action: none;
-  user-select: none;
-}
-.lab-stick i { width: 36px; height: 36px; border-radius: 50%; background: #a5c9ce; pointer-events: none; }
-.lab-buttons { display: grid; flex: 1; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.lab-buttons button { min-height: 46px; padding: 4px; font-size: .82rem; line-height: 1.2; touch-action: none; user-select: none; }
-.lab-buttons button span { display: block; color: #bed0d9; font-size: .67rem; font-weight: 500; }
-.lab-buttons button.is-charged { border-color: #f7bf72; color: #f7bf72; }
-.lab-buttons button[aria-pressed="true"] span { color: inherit; }
-.lab-keys { margin: 0; font-size: .72rem; color: #c7d6dc; }
-@media (min-width: 680px) {
-  .fight-lab { padding: 18px 20px 54px; }
-  .lab-input { gap: 20px; }
+.fight-lab header {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fight-lab h1 {font:800 13px/1.2 system-ui;letter-spacing:-.02em;color:#8ca7b0;margin:0;text-transform:uppercase}
+.fight-lab .round {font-size:15px;text-align:center;color:#ffd289}
+.fight-lab header button {min-height:40px;padding:8px 14px;border-radius:24px}
+body:has(.fight-lab) .sound {top:auto;bottom:4px;min-height:34px}
+.lab-hud {display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.lab-hud label {display:grid;grid-template-columns:56px 1fr;align-items:center;font-size:13px}
+.lab-hud progress {height:10px;width:100%;color:#5ce0c7;margin:0}
+.lab-hud label:nth-child(2) progress {color:#ff8258}
+.lab-hud label:nth-child(n+3) {color:#c4cfd1;font-size:11px}
+.lab-hud label:nth-child(3) progress {color:#92c6ef;height:6px}
+.lab-hud label:nth-child(4) progress {color:#fbb447;height:6px}
+.lab-view {position:relative;height:clamp(208px,calc(100svh - 377px),570px);overflow:hidden;border-radius:12px;background:#0d151a}
+.lab-view canvas {width:100%;height:100%}
+.lab-view canvas:not([hidden]) {display:block}
+.lab-loading,.lab-warning,.lab-impact {position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center}
+.lab-loading {top:45%}
+.lab-warning {top:9px;background:#8f2316f5;padding:6px 12px;border-radius:5px;white-space:nowrap;font-weight:800}
+.lab-dialogue {position:absolute;bottom:0;left:0;right:0;padding:22px 14px 14px;background:linear-gradient(transparent,#051318ed 28%);font-size:clamp(15px,2vw,22px);text-shadow:0 2px 3px #001}
+.lab-impact {bottom:8%;font:italic 950 clamp(19px,3vw,34px)/1.1 system-ui;color:#ffe29d;text-shadow:2px 3px 1px #441f14;white-space:nowrap}
+.lab-cue {margin:0;min-height:35px;color:#ffe3b1;align-content:center}
+.lab-input {display:flex;gap:12px;align-items:center;justify-content:center}
+.lab-stick {flex:0 0 94px;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#1a2b37,#203744);border:2px solid #486571;box-shadow:inset 0 0 0 8px #0c1d2844;touch-action:none;user-select:none}
+.lab-stick i {width:38px;height:38px;border-radius:50%;background:linear-gradient(#e0eeec,#87a0a5);box-shadow:0 3px 6px #0006;pointer-events:none}
+.lab-buttons {display:grid;flex:1;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.lab-buttons button {min-height:48px;background:#253b46;box-shadow:inset 0 -3px 0 #07131855;border:1px solid #45616e;border-radius:9px;padding:4px;font-size:13px;line-height:1.13;touch-action:none;user-select:none}
+.lab-buttons button span {display:block;color:#c7d8db;font-size:10.5px;font-weight:500;margin-top:2px}
+.lab-buttons [data-punch],.lab-buttons [data-kick] {background:#674033;border-color:#996045}
+.lab-buttons button.is-charged,.lab-buttons button.available {background:#fac061;color:#232327;border-color:#faca72}
+.lab-buttons .finish {outline:2px solid white}
+.lab-buttons button[aria-pressed=true] {background:#68e6de}
+.lab-buttons button.available span,.lab-buttons button.is-charged span,.lab-buttons button[aria-pressed=true] span {color:inherit}
+.lab-keys {margin:0;font-size:11px;line-height:1.25;color:#b6c9cf}
+@media(min-width:760px) {
+  .fight-lab {grid-template-columns:minmax(0,1fr) 306px;gap:18px 22px;padding:22px}
+  .fight-lab header {grid-column:1/-1}
+  .fight-lab h1 {font-size:18px}
+  .fight-lab .round {font-size:21px}
+  .lab-view {grid-column:1;grid-row:2/6;height:clamp(430px,68svh,650px)}
+  .lab-input {flex-direction:column}
+  .lab-buttons {width:100%}
+  .lab-buttons button {min-height:58px;font-size:16px}
+  .lab-cue {font-size:18px}
+  .lab-hud {grid-template-columns:1fr}
+  .lab-keys {font-size:13px}
 }

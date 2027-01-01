@@ -1,0 +1,25 @@
+import { Mesh } from './renderer'
+
+export function boardroom() {
+  const mesh = new Mesh()
+  const box = mesh.box.bind(mesh)
+  box(0, -.08, 2, 16, .16, 10, 0x45575b)
+  box(0, 2.3, 6.8, 16, 6, .1, 0xf4b875)
+  mesh.oval(-2.5, 2.7, 6.55, .69, .69, .08, 0xffe79a)
+  for (let i = -8; i <= 8; i++) {
+    const height = 1.2 + .63 * Math.sin(i * 7) + .31 * Math.cos(i * 17)
+    box(i * .94, height / 2, 6.38, .93, height, .16, 0x59616a)
+    for (let y = .2; y < height; y += .34) box(i * .94, y, 6.26, .67, .1, .02, 0xffc878)
+  }
+  for (let x = -6; x <= 6; x += 2) box(x, 2, 5.8, .09, 5, .14, 0x1c3740)
+  for (let y = 2.8; y < 5; y += .21) box(0, y, 5.82, 16, .09, .12, 0x493938)
+  box(0, .41, 4.2, 5.8, .82, 1.05, 0x653e31)
+  box(0, .86, 4.2, 6.1, .1, 1.2, 0xd69257)
+  box(0, 1.16, 4.2, 1.1, .57, .06, 0x19262a)
+  box(0, 1.17, 4.16, 1, .47, .025, 0x366169)
+  for (const side of [-1, 1]) {
+    box(side * 2, 1, 4, .64, .2, .42, 0xffdf9d)
+    box(side * 2, 1.12, 4, .67, .05, .45, 0xde6a31)
+  }
+  return mesh
+}

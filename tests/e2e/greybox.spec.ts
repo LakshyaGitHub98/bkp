@@ -7,6 +7,40 @@ async function openArena(page: Page) {
   await expect(page.getByLabel('3D practice arena')).toBeVisible()
 }
 
+test('clears the interns, sees Neha expose the billing and finishes Khanna on mobile', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true })
+  try {
+    await page.clock.install()
+    await openArena(page)
+    await page.keyboard.down('d')
+    await page.clock.runFor(650)
+    await page.keyboard.up('d')
+    const kick = page.getByRole('button', { name: /^Kick/ })
+    const attack = async (count: number) => {
+      for (let i = 0; i < count; i++) {
+        await kick.tap()
+        await page.clock.runFor(560)
+      }
+    }
+    await attack(4)
+    await expect(page.getByText(/2\/3 · Reply All/)).toBeVisible()
+    await page.clock.runFor(2350)
+    await page.getByRole('button', { name: /^Reply All/ }).tap()
+    await page.clock.runFor(600)
+    await attack(2)
+    await expect(page.getByText(/3\/3 · Hum Family Hain/)).toBeVisible()
+    await expect(page.getByText(/Neha ne recording/)).toBeVisible()
+    await page.clock.runFor(5000)
+    await attack(3)
+    await page.getByRole('button', { name: /^Full & Final/ }).tap()
+    await page.clock.runFor(2000)
+    await expect(page.getByRole('status')).toContainText('Khanna haar gaya')
+    await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible()
+  } finally {
+    await page.close()
+  }
+})
+
 test('keyboard moves into range, charges a heavy, rolls and returns to the title', async ({ page }) => {
   await page.clock.install()
   await openArena(page)

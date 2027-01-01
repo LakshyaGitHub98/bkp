@@ -1,24 +1,27 @@
 import balance from '../content/balance.json'
 import { greyboxCopy as copy } from '../content/greybox-copy'
-import { GreyboxFight } from '../core/greybox-fight'
+import { KhannaFight } from '../core/khanna'
 import { greyboxArena } from './greybox-arena'
 import './greybox.css'
 
-export function mountGreybox(root: HTMLElement, exit: () => void) {
+export async function mountGreybox(root: HTMLElement, exit: () => void, losses = 0) {
   const rules = balance.greybox
-  const fight = new GreyboxFight()
+  const fight = new KhannaFight(losses)
   const panel = document.createElement('section')
   panel.className = 'fight-lab'
   panel.innerHTML = `
-    <header><h1 tabindex="-1"></h1><button data-exit type="button">Exit</button></header>
+    <header><h1 tabindex="-1"></h1><strong class="round"></strong><button data-exit type="button">Exit</button></header>
     <div class="lab-hud">
-      <label>You <progress aria-label="Your HP"></progress></label>
-      <label>Opponent <progress aria-label="Opponent HP"></progress></label>
+      <label>Arjun <progress aria-label="Your HP"></progress></label>
+      <label>Khanna <progress aria-label="Opponent HP"></progress></label>
       <label>Stamina <progress aria-label="Stamina"></progress></label>
       <label>Gussa <progress aria-label="Gussa"></progress></label>
     </div>
     <div class="lab-view">
-      <canvas aria-label="3D practice arena"></canvas>
+      <canvas aria-label="3D practice arena" hidden></canvas>
+      <div class="lab-loading">Opening boardroom…</div>
+      <div class="lab-dialogue" hidden></div>
+      <b class="lab-impact" hidden></b>
       <p class="lab-warning" hidden></p>
     </div>
     <p class="lab-cue" role="status"></p>
@@ -29,6 +32,8 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
         <button type="button" data-kick>Kick <span>K</span></button>
         <button type="button" data-guard>Block / Parry <span>L · hold / tap</span></button>
         <button type="button" data-dodge>Dodge <span>Space</span></button>
+        <button type="button" data-grab><b></b><span>E</span></button>
+        <button type="button" data-special><b></b><span>Q</span></button>
       </div>
     </div>
     <p class="lab-keys"></p>
@@ -41,7 +46,6 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
   const status = panel.querySelector('.lab-cue')!
   status.textContent = copy.intro
   const warning = panel.querySelector<HTMLElement>('.lab-warning')!
-  warning.textContent = copy.warning
   const bars = panel.querySelectorAll('progress')
   const max = [balance.maxHp, balance.maxHp, rules.stamina.max, balance.maxMeter]
   bars.forEach((bar, index) => {
@@ -51,11 +55,22 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
   bars[3]!.value = 0
   const exitButton = panel.querySelector<HTMLButtonElement>('[data-exit]')!
   exitButton.onclick = exit
-  let scene: ReturnType<typeof greyboxArena>
+  const round = panel.querySelector('.round')!
+  const caption = panel.querySelector<HTMLElement>('.lab-dialogue')!
+  const impact = panel.querySelector<HTMLElement>('.lab-impact')!
+  const canvas = panel.querySelector('canvas')!
+  const loading = panel.querySelector('.lab-loading')!
+  const special = panel.querySelector<HTMLButtonElement>('[data-special]')!
+  const grabText = panel.querySelector('[data-grab] b')!
+  const specialText = special.querySelector('b')!
+  let scene: Awaited<ReturnType<typeof greyboxArena>>
   try {
-    scene = greyboxArena(panel.querySelector('canvas')!)
+    scene = await greyboxArena(canvas)
+    if (!panel.isConnected) return scene.destroy()
+    loading.remove()
+    canvas.hidden = false
   } catch {
-    status.textContent = copy.unavailable
+    loading.textContent = copy.unavailable
     panel.querySelector('.lab-input')!.remove()
     return
   }
@@ -166,6 +181,9 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
   bindHold(2, () => fight.pressGuard(), () => fight.releaseGuard(), () => fight.cancelGuard())
   controls[3]!.addEventListener('click', () => fight.dodge(...direction()), options)
 
+  controls[4]!.addEventListener('click', () => fight.interact(), options)
+  special.addEventListener('click', () => fight.special(), options)
+
   const movement = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']
   function keyboard(event: KeyboardEvent) {
     if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
@@ -173,13 +191,15 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
     const key = event.code
     if (down && key === 'Escape') return leave()
     if (key === 'Space' && event.target instanceof HTMLButtonElement) return
-    if (![...movement, 'KeyJ', 'KeyK', 'KeyL', 'Space'].includes(key)) return
+    if (![...movement, 'KeyJ', 'KeyK', 'KeyL', 'KeyE', 'KeyQ', 'Space'].includes(key)) return
     event.preventDefault()
     if (event.repeat) return
     if (down) keys.add(key)
     else keys.delete(key)
     if (key === 'KeyJ') down ? fight.pressPunch() : fight.releasePunch()
     if (key === 'KeyL') down ? fight.pressGuard() : fight.releaseGuard()
+    if (down && key === 'KeyE') fight.interact()
+    if (down && key === 'KeyQ') fight.special()
     if (down && key === 'KeyK') fight.kick()
     if (down && key === 'Space') fight.dodge(...direction())
   }
@@ -187,6 +207,40 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
   window.addEventListener('keyup', keyboard, options)
   window.addEventListener('blur', reset, options)
   document.addEventListener('visibilitychange', reset, options)
+
+  function setText(element: Element, value: string) {
+    if (element.textContent !== value) element.textContent = value
+  }
+
+  function paintRound() {
+    setText(round, fight.round + '/3 · ' + copy.rounds[fight.round - 1])
+    const name = fight.specialName
+    const held = fight.held
+    const nearby = fight.nearby
+    const grab = fight.grabbed ? copy.throw : held ? copy.props[held] :
+      nearby ? copy.pick + ' ' + copy.props[nearby] : copy.grab
+    setText(grabText, grab)
+    setText(specialText, copy.specials[name])
+    const ready = fight.finishReady || fight.gussa >= balance.khanna.specialCost
+    special.classList.toggle('available',ready)
+    special.classList.toggle('finish',fight.finishReady)
+    setText(special.querySelector('span')!, ready ? 'Q' : 'Q · ' + balance.khanna.specialCost + ' Gussa')
+    caption.hidden = !fight.transitionMs && !fight.finishing
+    if (!caption.hidden) setText(caption,fight.finishing ? copy.finisher : copy.story[fight.round-1]!)
+    const event = fight.impact
+    impact.hidden = !event || fight.time-event.time >= balance.khanna.reactionMs || !caption.hidden
+    if (event && !impact.hidden) {
+      const words: Record<string,string> = copy.impacts
+      const label = words[event.kind] ?? ''
+      setText(impact, label + (event.damage ? ' −' + event.damage : ''))
+    }
+    setText(warning, copy.threats[fight.threat])
+    const cue = fight.cue ? copy.cues[fight.cue] : losses ? copy.assist : copy.intro
+    const next = fight.transitionMs ? copy.counters[fight.round-1]! : fight.charged ? copy.ready : fight.finishReady ? copy.finishHint :
+      fight.grabbed ? copy.impactGrab : fight.slowed ? copy.slowed :
+      fight.stunned && !fight.transitionMs ? copy.stunned : cue
+    setText(status,next)
+  }
 
   function render(now: number) {
     if (!document.hidden) {
@@ -196,8 +250,7 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
       warning.hidden = !fight.warning
       controls[0]!.classList.toggle('is-charged', fight.charged)
       controls[2]!.setAttribute('aria-pressed', String(fight.blocking))
-      const next = fight.charged ? copy.ready : fight.cue ? copy.cues[fight.cue] : copy.intro
-      if (status.textContent !== next) status.textContent = next
+      paintRound()
       scene.draw(fight)
       if (fight.outcome) {
         warning.hidden = true
@@ -207,7 +260,7 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
         retry.textContent = 'Retry'
         retry.onclick = () => {
           stop()
-          mountGreybox(root, exit)
+          void mountGreybox(root, exit, fight.outcome === "lose" ? losses + 1 : 0)
         }
         panel.querySelector('.lab-input')!.replaceChildren(retry)
         retry.focus()
@@ -217,5 +270,5 @@ export function mountGreybox(root: HTMLElement, exit: () => void) {
     previous = now
     frame = requestAnimationFrame(render)
   }
-  frame = requestAnimationFrame(render)
+  render(previous)
 }

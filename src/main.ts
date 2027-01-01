@@ -119,7 +119,7 @@ function practice() {
   roomSilent(true)
   card('Practice', 'Loading arena…', '', [])
   void import('./scenes/greybox').then(({ mountGreybox }) => {
-    mountGreybox(screen, home)
+    return mountGreybox(screen, home)
   }).catch((error: unknown) => {
     console.error(error)
     card('Practice', 'Arena unavailable', '', [button('Title screen', home)])
@@ -130,15 +130,15 @@ function home() {
   quiet()
   roomSilent(true)
   card('Synergix Solutions   /   Project Garuda', 'Corporate Kalesh', tagline, [
+    button('V2 Fight Lab', practice, true),
     button('Play story · Day 1', () => {
       dispose?.()
       dispose = undefined
       storyMode(screen, home)
-    }, true),
+    }),
     button('Office rush · 3D', rush),
-    button('Start shift', () => show(startNode)),
     button('Skip to choice', () => { startingMeter = 0; show('fired') }),
-    button('V2 Fight Lab', practice),
+    button('Start shift', () => show(startNode)),
   ])
 }
 

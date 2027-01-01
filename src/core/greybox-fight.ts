@@ -33,7 +33,7 @@ export class GreyboxFight {
   outcome?: Outcome
   cue?: FightCue
   private attack?: Action
-  private readyAt = 0
+  protected readyAt = 0
   private heldPunch?: number
   private heldGuard?: number
   private parryUntil = 0
@@ -43,8 +43,8 @@ export class GreyboxFight {
   private regenAt = 0
   private lastHitAt = -Infinity
   private chain: Move[] = []
-  private strikeAt?: number
-  private bossReadyAt = 0
+  protected strikeAt?: number
+  protected bossReadyAt = 0
 
   get blocking() { return this.heldGuard !== undefined }
   get parrying() {
@@ -53,22 +53,30 @@ export class GreyboxFight {
   }
   get dodging() { return this.time < this.dodgeUntil }
   get charged() { return this.heldPunch !== undefined && this.time - this.heldPunch >= rules.chargeMs }
+  get punchHeld() { return this.heldPunch !== undefined }
+  get attackProgress() {
+    if (!this.attack) return 0
+    const remaining = this.attack.impactAt - this.time
+    const action = rules.actions[this.attack.move]
+    return 1 + remaining / (remaining > 0 ? -action.windupMs : action.recoveryMs)
+  }
   get attackMove() { return this.attack?.move }
   get warning() { return this.strikeAt !== undefined }
   get tellProgress() {
-    return this.strikeAt === undefined ? 0 : 1 - (this.strikeAt - this.time) / rules.opponent.tellMs
+    return this.strikeAt === undefined ? 0 : 1 - (this.strikeAt - this.time) / this.opponent.tellMs
   }
   get distance() { return Math.hypot(this.boss.x - this.player.x, this.boss.z - this.player.z) }
 
-  private get canAct() {
+  protected get opponent() { return rules.opponent }
+  protected get canAct() {
     return !this.outcome && !this.blocking && !this.dodging && this.time >= this.readyAt
   }
 
-  private signal(cue: FightCue) {
+  protected signal(cue: FightCue) {
     this.cue = cue
   }
 
-  private spend(cost: number) {
+  protected spend(cost: number) {
     if (cost === 0) return true
     if (this.stamina < cost) {
       this.signal('tired')
@@ -79,7 +87,7 @@ export class GreyboxFight {
     return true
   }
 
-  private addGussa(amount: number) {
+  protected addGussa(amount: number) {
     this.gussa = Math.min(balance.maxMeter, this.gussa + amount)
   }
 
@@ -134,14 +142,14 @@ export class GreyboxFight {
     this.signal('dodge')
   }
 
-  private direction(from: Point, to: Point) {
+  protected direction(from: Point, to: Point) {
     const x = to.x - from.x
     const z = to.z - from.z
     const length = Math.hypot(x, z) || 1
     return { x: x / length, z: z / length }
   }
 
-  private move(actor: Point, other: Point, vector: Point, travel: number) {
+  protected move(actor: Point, other: Point, vector: Point, travel: number) {
     const { width, depth, spacing } = rules.arena
     const x = Math.max(-width / 2, Math.min(width / 2, actor.x + vector.x * travel))
     const z = Math.max(-depth / 2, Math.min(depth / 2, actor.z + vector.z * travel))
@@ -166,16 +174,20 @@ export class GreyboxFight {
     this.chain = combo ? [] : this.chain.slice(-2)
     this.lastHitAt = this.time
     if (combo === 'counter') this.counterUntil = 0
-    this.bossHp = Math.max(0, this.bossHp - action.damage - (combo ? rules.combos[combo].damage : 0))
+    this.damageBoss(action.damage + (combo ? rules.combos[combo].damage : 0))
     this.addGussa(action.gussa)
     this.signal(combo ?? move)
+  }
+
+  protected damageBoss(damage: number) {
+    this.bossHp = Math.max(0, this.bossHp - damage)
     if (!this.bossHp) this.outcome = 'win'
   }
 
-  private opponentStrike() {
+  protected opponentStrike() {
     this.strikeAt = undefined
-    this.bossReadyAt = this.time + rules.opponent.recoverMs
-    if (this.dodging || this.distance > rules.opponent.range) {
+    this.bossReadyAt = this.time + this.opponent.recoverMs
+    if (this.dodging || this.distance > this.opponent.range) {
       this.signal('evade')
       return
     }
@@ -188,7 +200,7 @@ export class GreyboxFight {
       this.signal('parry')
       return
     }
-    const damage = rules.opponent.damage
+    const damage = this.opponent.damage
     this.playerHp = Math.max(0, this.playerHp - incomingDamage(damage, this.blocking))
     if (!this.blocking) this.chain = []
     this.signal(this.blocking ? 'block' : 'hit')
@@ -213,9 +225,9 @@ export class GreyboxFight {
     if (this.strikeAt !== undefined) {
       if (this.time >= this.strikeAt) this.opponentStrike()
     } else if (this.time >= this.bossReadyAt) {
-      if (this.distance <= rules.opponent.range) this.strikeAt = this.time + rules.opponent.tellMs
+      if (this.distance <= this.opponent.range) this.strikeAt = this.time + this.opponent.tellMs
       else {
-        const travel = rules.opponent.speed * Math.max(0, this.time - Math.max(previous, this.bossReadyAt)) / seconds
+        const travel = this.opponent.speed * Math.max(0, this.time - Math.max(previous, this.bossReadyAt)) / seconds
         this.move(this.boss, this.player, this.direction(this.boss, this.player), travel)
       }
     }

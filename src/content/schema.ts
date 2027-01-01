@@ -11,6 +11,9 @@ const action = z.object({
   cost: z.number().int().nonnegative(), gussa: positive,
 })
 const combo = z.object({ damage: positive })
+const threat = z.object({ damage: positive, range: distance, tellMs: positive, recoverMs: positive })
+const prop = z.object({ x:z.number(), z:z.number(), damage:positive, range:distance, stunMs:positive, recoveryMs:positive })
+const assist = z.object({ damage:distance, tell:distance, gussa:z.number().nonnegative() })
 export const balanceSchema = z.object({
   maxHp: positive,
   maxMeter: positive,
@@ -31,6 +34,17 @@ export const balanceSchema = z.object({
   impactMs: positive,
   finalShotMs: positive,
   shotTimeoutMs: positive,
+  khanna: z.object({
+    freezeMs: positive, reactionMs: positive, throwMs: positive, throwDistance: distance,
+    grabRange: distance, grabMs: positive, grabCost: positive, throwDamage: positive,
+    pickupRange: distance, propGussa: positive, throwStunMs: positive,
+    roundPauseMs: positive, recordingMs: positive, finishMs: positive, finishHp: positive,
+    specialCost: positive, replyDamage: positive, replyRadius: distance, noticeMs: positive,
+    slowFactor: fraction, specialRecoveryMs: positive, internBonus: positive,
+    attempts: z.tuple([assist, assist, assist]),
+    threats: z.object({ chair: threat, laptop: threat, interns: threat, wave: threat }),
+    props: z.object({ keyboard: prop, chair: prop, mist: prop, printer: prop }),
+  }),
   greybox: z.object({
     arena: z.object({ width: distance, depth: distance, spacing: distance, startGap: distance }),
     moveSpeed: distance,
