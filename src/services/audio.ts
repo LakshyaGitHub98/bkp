@@ -1,10 +1,10 @@
 import levels from '../content/voice-levels.json'
 
-const ambience = new Audio('/assets/audio/typing.ogg')
+const ambience = new Audio(import.meta.env.BASE_URL + 'assets/audio/typing.ogg')
 ambience.loop = true
 ambience.volume = .085
 let silentScene = false
-const victory = new Audio("/assets/audio/last-shot.mp3")
+const victory = new Audio(import.meta.env.BASE_URL + 'assets/audio/last-shot.mp3')
 victory.preload = "none"
 let muted = false
 let foot = 0
@@ -52,7 +52,7 @@ export function shotPlaying() {
 export function prepareShot(withRecording = false) {
   if (withRecording) {
     for (const key of ['speaker','proof']) {
-      const clip = new Audio('/assets/lines/' + key + '.ogg')
+      const clip = new Audio(import.meta.env.BASE_URL + 'assets/lines/' + key + '.ogg')
       clip.preload = 'auto'
       clip.load()
       recording.set(key,clip)
@@ -88,7 +88,7 @@ export function speakLine(key:string, then?:string) {
   quiet()
   if (muted || !hasLine(key)) return
   ambience.volume = .022
-  const line = recording.get(key) ?? new Audio('/assets/lines/' + key + '.ogg')
+  const line = recording.get(key) ?? new Audio(import.meta.env.BASE_URL + 'assets/lines/' + key + '.ogg')
   recording.delete(key)
   envelope = clips[key]!
   announcer = line
@@ -105,7 +105,7 @@ export function speaking() {
 }
 
 function play(file: string, volume: number) {
-  const clip = new Audio('/assets/audio/' + file + '.ogg')
+  const clip = new Audio(import.meta.env.BASE_URL + 'assets/audio/' + file + '.ogg')
   return track(clip,volume)
 }
 

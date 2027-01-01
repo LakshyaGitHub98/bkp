@@ -58,7 +58,7 @@ export function startSound() {
       })
       for (const file of new Set(Object.values(effects).map(row => row[3]))) {
         if (!file) continue
-        void fetch('/assets/audio/' + file + '.ogg')
+        void fetch(import.meta.env.BASE_URL + 'assets/audio/' + file + '.ogg')
           .then(response => response.arrayBuffer())
           .then(data => ctx.decodeAudioData(data))
           .then(buffer => samples.set(file,buffer))
