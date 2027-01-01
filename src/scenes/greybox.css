@@ -28,7 +28,7 @@ body:has(.fight-lab) .sound {top:auto;bottom:4px;min-height:34px}
 .lab-loading,.lab-warning,.lab-impact {position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center}
 .lab-loading {top:45%}
 .lab-warning {top:9px;background:#8f2316f5;padding:6px 12px;border-radius:5px;white-space:nowrap;font-weight:800}
-.lab-dialogue {position:absolute;bottom:0;left:0;right:0;padding:22px 14px 14px;background:linear-gradient(transparent,#051318ed 28%);font-size:clamp(15px,2vw,22px);text-shadow:0 2px 3px #001}
+.lab-dialogue {position:absolute;bottom:0;left:0;right:0;padding:22px 14px 14px;background:linear-gradient(transparent,#051318ed 28%);font-size:clamp(18px,2vw,24px);text-shadow:0 2px 3px #001}
 .lab-impact {bottom:8%;font:italic 950 clamp(19px,3vw,34px)/1.1 system-ui;color:#ffe29d;text-shadow:2px 3px 1px #441f14;white-space:nowrap}
 .lab-cue {margin:0;min-height:35px;color:#ffe3b1;align-content:center}
 .lab-input {display:flex;gap:12px;align-items:center;justify-content:center}

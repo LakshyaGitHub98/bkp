@@ -41,3 +41,15 @@ All audio below is CC0 1.0.
 - [Kenney, RPG Audio](https://kenney.nl/assets/rpg-audio) supplies bookFlip1, bookClose, bookPlace1 and doorClose_1.
 
 The Kenney Ogg files came from the [open game sound archive](https://github.com/Mcamento8/open-game-sfx-index/tree/main/audio).
+
+## V2 boardroom audio
+
+The following files in `audio/` were taken directly from [Kenney Impact Sounds 1.0](https://kenney.nl/assets/impact-sounds), by Kenney, under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+- `impactPunch_medium_000.ogg` for punches
+- `impactPunch_heavy_001.ogg` for kicks
+- `impactSoft_heavy_002.ogg` for throws
+- `impactWood_heavy_003.ogg` for chairs
+- `impactMetal_heavy_001.ogg` for laptops
+
+Other Kenney layers are from the office effects listed above. V2 character sounds, remaining effects and three original loops are generated locally with Web Audio.

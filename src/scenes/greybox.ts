@@ -3,6 +3,9 @@ import { greyboxCopy as copy } from '../content/greybox-copy'
 import { KhannaFight } from '../core/khanna'
 import { greyboxArena } from './greybox-arena'
 import './greybox.css'
+import './sound.css'
+import { fightSound } from './fight-sound'
+import { stopSound, volumeControl } from '../services/game-sound'
 
 export async function mountGreybox(root: HTMLElement, exit: () => void, losses = 0) {
   const rules = balance.greybox
@@ -39,6 +42,7 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
     <p class="lab-keys"></p>
   `
   root.replaceChildren(panel)
+  panel.append(volumeControl())
   const heading = panel.querySelector('h1')!
   heading.textContent = copy.title
   heading.focus({ preventScroll: true })
@@ -70,11 +74,13 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
     loading.remove()
     canvas.hidden = false
   } catch {
+    stopSound()
     loading.textContent = copy.unavailable
     panel.querySelector('.lab-input')!.remove()
     return
   }
 
+  const playEvents = fightSound(fight, caption)
   const controller = new AbortController()
   const options = { signal: controller.signal }
   const keys = new Set<string>()
@@ -88,6 +94,7 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
   let frame = 0
 
   function stop() {
+    stopSound()
     controller.abort()
     cancelAnimationFrame(frame)
     scene.destroy()
@@ -225,8 +232,9 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
     special.classList.toggle('available',ready)
     special.classList.toggle('finish',fight.finishReady)
     setText(special.querySelector('span')!, ready ? 'Q' : 'Q · ' + balance.khanna.specialCost + ' Gussa')
-    caption.hidden = !fight.transitionMs && !fight.finishing
-    if (!caption.hidden) setText(caption,fight.finishing ? copy.finisher : copy.story[fight.round-1]!)
+    caption.hidden = !fight.transitionMs && !fight.finishing && (fight.time >= 2000 || fight.round !== 1 || !!fight.impact)
+    if (!caption.hidden) setText(caption,fight.finishing ? copy.finisher :
+      fight.round === 1 ? copy.intro : fight.round === 3 && fight.transitionProgress < .25 ? copy.recordingIntro : copy.story[fight.round-1]!)
     const event = fight.impact
     impact.hidden = !event || fight.time-event.time >= balance.khanna.reactionMs || !caption.hidden
     if (event && !impact.hidden) {
@@ -251,6 +259,7 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
       controls[0]!.classList.toggle('is-charged', fight.charged)
       controls[2]!.setAttribute('aria-pressed', String(fight.blocking))
       paintRound()
+      playEvents()
       scene.draw(fight)
       if (fight.outcome) {
         warning.hidden = true

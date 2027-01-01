@@ -1,0 +1,18 @@
+.mix-volume {width:116px;vertical-align:middle;accent-color:#68e6ce;min-height:36px}
+.fight-lab .mix-volume {position:fixed;bottom:2px;left:14px}
+.screen:has(.sound-test) {background:#0c1921;align-items:start;padding:18px 14px 40px}
+.sound-test {width:min(100%,620px);margin:auto;color:#e0eff2;font:600 15px system-ui}
+.sound-test a {color:#8bdbc8}
+.sound-test h1 {font:800 32px system-ui;margin:20px 0 4px}
+.sound-test h2 {color:#fbd396;font-size:16px;margin:16px 0 8px}
+.sound-test div:not(.audition) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.sound-test button {min-height:44px;padding:5px;border-radius:8px;background:#233d48;font-size:14px;text-transform:capitalize}
+.sound-test .selected {background:#68e6ce;color:#091922}
+.audition {position:sticky;top:60px;z-index:2;margin:8px 0;padding:14px;min-height:90px;border-left:4px solid #ffba63;background:#183441;font-size:19px}
+.angry {color:#ffca91}
+@media (prefers-reduced-motion:no-preference) {
+  .lab-dialogue,.audition {animation:raise-caption .2s ease-out}
+  .lab-dialogue.angry,.audition.angry {animation:shout .105s linear 7}
+}
+@keyframes raise-caption {from{opacity:.2;translate:0 8px}}
+@keyframes shout {25%{translate:2px -2px}75%{translate:-2px 1px}}

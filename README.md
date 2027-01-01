@@ -1,5 +1,13 @@
 # Corporate Kalesh
 
+## V2 Fight Lab
+
+Open **V2 Fight Lab** for the three-round boardroom fight. Move with WASD, tap J to punch, hold J for a heavy hit, kick with K, tap L to parry, hold L to block and dodge with Space. Use E to grab or pick up a prop and press it again to throw or use it. Q triggers the special shown on screen. The joystick and action buttons work on touchscreens.
+
+Append `?sound-test` to the game URL to open the hidden V2 audio screen. Tap a name for character mumble and Hindi subtitles. Enable **Angry delivery** and tap again to compare. Select a music loop, then preview a voice to hear the mix. **Stop** ends the loop and voice. The volume slider and mute button also work in the arena. Audio starts on interaction. V2 uses Web Audio and CC0 effects from [the credits](public/assets/LICENSES.md).
+
+## Earlier modes
+
 Choose **Play story · Day 1** for [Project Garuda](docs/story.md), a four-day Hinglish office satire. Help Arjun investigate his own dismissal. Use the two Tuesday investigation routes to speak to the same four coworkers. The Friday letter, Neha’s logs and Golu’s recording change different rounds of the Thursday fight. Win with all three for Kalesh King.
 
 Replay voiced lines with ↻. Rocky and some narrative scenes use subtitles. The supplied final hit only plays when the boss reaches zero health. **Start shift** and **Skip to choice** are shorter arcade routes separate from the four-day story.

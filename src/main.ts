@@ -2,12 +2,14 @@ import { storyMode } from './scenes/campaign'
 import { tagline } from './content/chapters'
 import { portrait } from './scenes/portrait'
 import { mute, quiet, announce, effect, roomSilent } from './services/audio'
+import { setMuted, startSound, score, sfx, stopSound } from './services/game-sound'
 
 const sound = document.createElement('button')
 sound.className = 'sound'
 sound.textContent = 'Sound on'
 sound.onclick = () => {
   const off = mute()
+  setMuted(off)
   sound.textContent = off ? 'Sound off' : 'Sound on'
   sound.setAttribute('aria-pressed', String(!off))
 }
@@ -29,8 +31,10 @@ function button(label: string, action: () => void, primary = false) {
   control.textContent = label
   if (primary) control.className = 'primary'
   control.addEventListener('click', () => {
-    roomSilent(false)
-    effect('click')
+    if (action !== practice) {
+      roomSilent(false)
+      effect('click')
+    }
     action()
   })
   return control
@@ -115,6 +119,9 @@ function rush() {
 }
 
 function practice() {
+  startSound()
+  score('office')
+  sfx('ui')
   quiet()
   roomSilent(true)
   card('Practice', 'Loading arena…', '', [])
@@ -122,11 +129,13 @@ function practice() {
     return mountGreybox(screen, home)
   }).catch((error: unknown) => {
     console.error(error)
+    stopSound()
     card('Practice', 'Arena unavailable', '', [button('Title screen', home)])
   })
 }
 
 function home() {
+  stopSound()
   quiet()
   roomSilent(true)
   card('Synergix Solutions   /   Project Garuda', 'Corporate Kalesh', tagline, [
@@ -142,4 +151,7 @@ function home() {
   ])
 }
 
-home()
+if (new URLSearchParams(location.search).has('sound-test')) {
+  roomSilent(true)
+  void import('./scenes/sound-test').then(({soundTest}) => soundTest(screen))
+} else home()
