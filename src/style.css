@@ -30,7 +30,7 @@ body { background: #051c22; }
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg,#001417bd,transparent 73%), url('./shift.jpg') 65% center / cover;
+  background: linear-gradient(90deg,#001417bd,transparent 73%), linear-gradient(120deg,#05242a 34%,#af6731);
 }
 .card {
   width: min(45vw, 580px);
@@ -130,7 +130,7 @@ button {
 button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 button:hover { filter: brightness(1.12); }
 button:active { transform: translateY(2px); }
-.screen:has(.fight) { background: linear-gradient(#00212799,#021f22ef), url(./shift.jpg) center / cover; }
+.screen:has(.fight) { background: linear-gradient(#00212799,#021f22ef), linear-gradient(135deg,#10292a,#ad7137); }
 .fight {
   display: flex;
   flex-direction: column;
@@ -274,7 +274,7 @@ body:has(.fight) .sound { top: auto; bottom: 4px; min-height: 32px; }
 .conversation button:first-child { background: var(--gold); color: #19232a; }
 @media (max-width: 740px) {
   .screen:has(.office) { align-items: end; padding-top: 32svh; }
-  .office { background: linear-gradient(transparent 24%,#031c21 63%),url('./shift.jpg') 78% top / auto 67% no-repeat; }
+  .office { background: linear-gradient(transparent 24%,#031c21 63%),linear-gradient(130deg,#0e4146,#e49642); }
   .card { width: 100%; margin: 0; padding: 22px 6vw; }
   .home h1 { font-size: clamp(2.4rem, 11.8vw, 4.2rem); }
   .speaker-face { width: 100%; height: 45svh; top: 0; right: 0; border: 0; border-radius: 0; z-index: -1; }
@@ -303,4 +303,65 @@ body:has(.fight) .sound { top: auto; bottom: 4px; min-height: 32px; }
 @media (min-width: 741px) {
   .home .actions {max-width: 420px;}
   .home .actions button:last-child {background: #102328d9; border: 1px solid #ffffff36; color: white;}
+}
+
+.screen:has(.speaker-face) {
+  background: radial-gradient(ellipse at 79% 32%, #8e744c, transparent 46%),
+    linear-gradient(120deg,#071416 15%,#173536 75%);
+}
+.screen:has(.speaker-face) .office { display:none }
+.speaker-face, .conversation canvas {
+  background: linear-gradient(180deg,transparent 65%,#09181ad9),
+    repeating-linear-gradient(0deg, #161e21a3 0 5px, transparent 6px 42px),
+    linear-gradient(135deg,#bd7746,#f7c37f);
+}
+.speaker-face {border-radius: 8px; border: none; height: min(54vw,75dvh); width:min(41vw,56dvh); right:6%;}
+.hero-portrait {border-radius:0; box-shadow:none; mask-image:linear-gradient(black 80%,transparent);}
+.home h1 {transform:none;font-style:normal;letter-spacing:-.045em; text-shadow:0 3px 4px #0003;}
+.home h1 strong {color:#ffaf44;}
+.home .eyebrow {display:flex;margin-bottom:24px;}
+.card {z-index:1;}
+@media(max-width:740px) {
+ .speaker-face {height:48svh;width:100%;right:0;z-index:0;}
+ .hero-portrait {height:56svh;}
+ .home .eyebrow {display:none}
+ .home {background:linear-gradient(transparent,#06191b 22%)}
+}
+
+.arena { overflow:hidden; border-radius: 10px; isolation:isolate; }
+.arena canvas { position:absolute; inset:0; height:100%; width:100%; }
+.damage { position:absolute; font: italic 900 30px system-ui; text-shadow: 2px 3px 4px #311b16; }
+.tell {position:absolute;bottom:0;left:0;width:100%;height:7px;background:#ff6120;transform-origin:left;}
+.rush:not(.ready) > :not(.loading,.mission) {visibility:hidden;}
+.loading {position:absolute; top:46%; left:50%;transform:translateX(-50%);}
+
+@media (min-width: 900px) and (min-height: 681px) {
+  .fight {
+    width: min(95vw, 1240px); padding: 36px; min-height: auto;
+    display: grid; align-items: center;
+    grid-template-columns: 1.9fr 1fr;
+    grid-template-rows: auto auto auto auto auto;
+    gap: 22px 30px;
+  }
+  .arena { grid-column: 1; grid-row: 1 / 6; margin: 0; }
+  .fight > :not(.arena) { grid-column: 2; }
+}
+.fight .hud, .fight .meter {letter-spacing:.06em;}
+.fight .hud {font-size:.9rem;}
+.status:has(.warning) {background:#682813;}
+@media(max-width:740px) {
+  .screen:has(.speaker-face) .card {position:relative;}
+  .speaker-face {mask-image:linear-gradient(black 78%, transparent);}
+}
+
+@media(min-width:741px) {
+  .screen:has(.hero-portrait) {overflow:hidden;background:#081d23;}
+  .hero-portrait {
+    width: 65vw; height: 100%; right: 0; top: 0;
+    mask-image:linear-gradient(90deg,transparent, #000 42%);
+  }
+}
+@media(max-width:740px) {
+  .subtitles {top: 21%; bottom:auto; font-size: 15px; max-width: 55%; left: 57%;}
+  .rush .marker {font-size: 11px;}
 }

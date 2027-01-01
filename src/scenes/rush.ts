@@ -4,10 +4,9 @@ import copy from '../content/office.json'
 import { effect } from '../services/audio'
 import lines from '../content/banter.json'
 import { counters, desks, files, Rush } from '../core/rush'
-import { actors, building } from './office'
-import { renderer } from './renderer'
+import { floor } from './floor'
 
-export function startRush(root: HTMLElement, finish: () => void, exit: () => void) {
+export async function startRush(root: HTMLElement, finish: (completed: number[]) => void, exit: () => void) {
   root.innerHTML = `<div class="rush">
  <canvas aria-label="3D office"></canvas>
  <div class="mission"><button aria-label="Exit office">×</button><div><b></b><small></small></div><span>↑</span></div>
@@ -16,9 +15,17 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
  <button class="meet" hidden>Boss · B</button><button class="talk" hidden></button><button class="chai" hidden>Chai · F</button><button class="sprint">Sprint</button>
  <div class="help">WASD · Q/E to turn · Shift to sprint</div></div>`
   const view = root.querySelector<HTMLElement>('.rush')!
+  view.querySelector('button')!.onclick = exit
   const canvas = view.querySelector('canvas')!
   const state = new Rush(false)
-  const scene = renderer(canvas, building())
+  const wait = document.createElement('p')
+  wait.className = 'loading'
+  wait.textContent = 'Opening office…'
+  view.append(wait)
+  const scene = await floor(canvas)
+  wait.remove()
+  if (!view.isConnected) return scene.destroy()
+  view.classList.add('ready')
   const title = view.querySelector('b')!
   const note = view.querySelector('small')!
   const arrow = view.querySelector('span')!
@@ -29,7 +36,8 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
   const chai = view.querySelector<HTMLButtonElement>('.chai')!
   const tasks = new Errands()
   const meet = view.querySelector<HTMLButtonElement>('.meet')!
-  meet.onclick = () => close(finish)
+  const enter = () => close(() => finish([...tasks.done]))
+  meet.onclick = enter
   const talk = view.querySelector<HTMLButtonElement>('.talk')!
   let paused = false
   function speak() {
@@ -85,7 +93,7 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
     'keydown',
     (e) => {
       if (paused) return
-      if (e.code === 'KeyB' && state.atCabin) return close(finish)
+      if (e.code === 'KeyB' && state.atCabin) return enter()
       if (e.code === 'KeyT' && !e.repeat) return speak()
       if (e.key === 'Escape') return close(exit)
       if (e.key.startsWith('Arrow')) e.preventDefault()
@@ -173,7 +181,7 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
     chai.hidden = !serving && (state.nearestCounter < 0 || state.shield)
     drawMap(map, state, tasks)
     meet.hidden = !state.atCabin
-    scene.draw(state.x, state.z, state.yaw, actors(state, state.gait !== oldGait, tasks.checkpoint))
+    scene.draw(state, state.gait !== oldGait, tasks.checkpoint)
     const angle = Math.atan2(state.target.x - state.x, state.target.z - state.z) - state.yaw
     arrow.style.transform = 'rotate(' + angle + 'rad)'
     const goal =
@@ -186,12 +194,12 @@ export function startRush(root: HTMLElement, finish: () => void, exit: () => voi
         : tasks.hint(state.time)
     marker.textContent = Math.ceil(state.distance) + ' m'
     const lateral = Math.sin(angle) * state.distance
-    const depth = Math.cos(angle) * state.distance + 4.2
-    const perspective = depth * 0.961 + 1.2 * 0.276
+    const depth = Math.cos(angle) * state.distance + 3.25
+    const perspective = depth * .985 + .68 * .173
     marker.hidden = perspective <= 0
-    marker.style.left = canvas.clientWidth / 2 + (canvas.clientHeight * 0.725 * lateral) / perspective + 'px'
+    marker.style.left = canvas.clientWidth / 2 + (canvas.clientHeight * 0.866 * lateral) / perspective + 'px'
     marker.style.top =
-      canvas.clientHeight * (0.5 - (0.725 * (depth * 0.276 - 1.2 * 0.961)) / perspective) + 'px'
+      canvas.clientHeight * (0.5 - (0.866 * (depth * .173 - .68 * .985)) / perspective) + 'px'
     frame = requestAnimationFrame(tick)
   }
   frame = requestAnimationFrame(tick)

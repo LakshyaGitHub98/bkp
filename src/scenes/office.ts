@@ -1,6 +1,5 @@
-import { character } from './character'
 import { staff } from '../core/errands'
-import { cabin, counters, desks, files, type Rush } from '../core/rush'
+import { counters, desks, files, type Rush } from '../core/rush'
 import { Mesh } from './renderer'
 
 export function building() {
@@ -94,19 +93,11 @@ export function building() {
       box(x + side * .92, 1.43, z, .42, .38, .4, 0xf5eed4)
     }
   }
-  for (const worker of staff) {
-    character(mesh, worker.x, worker.z, worker.id, { time: 0, yaw: worker.yaw })
-  }
   return mesh
 }
 
-export function actors(state: Rush, walking: boolean, target?: { x: number; z: number }) {
+export function actors(state: Rush, target?: { x: number; z: number }) {
   const mesh = new Mesh()
-  character(mesh, state.x, state.z, 0, {
-    yaw: state.facing, time: state.time, stride: state.gait,
-    speed: walking ? state.pace : 0,
-  })
-  character(mesh, cabin.x, 47.4, 1, { yaw: Math.PI, time: state.time })
   if (target) {
     mesh.box(target.x, 1.2, target.z, .85, .6, .13, 0xff42be, state.time)
     mesh.oval(target.x, .06, target.z, .9, .05, .9, 0xf443ad)

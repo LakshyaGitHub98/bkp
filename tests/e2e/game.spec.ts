@@ -104,11 +104,16 @@ test('starts the announcer and office ambience after a gesture and mutes both', 
   await page.addInitScript(() => {
     const play = HTMLMediaElement.prototype.play
     HTMLMediaElement.prototype.play = function () {
+      // The paper effect ends before the announcer and must not overwrite its state.
+      if (!this.loop && !this.src.endsWith('/begin.ogg')) return play.call(this)
+      // Keep the short cue active until the test presses mute on slower machines.
+      if (!this.loop) this.playbackRate = .25
+      const channel = this.src.endsWith('/begin.ogg') ? 'voice' : 'ambience'
       this.addEventListener('playing', () => {
-        document.body.dataset[this.loop ? 'ambience' : 'voice'] = 'playing'
+        document.body.dataset[channel] = 'playing'
       })
       this.addEventListener('pause', () => {
-        document.body.dataset[this.loop ? 'ambience' : 'voice'] = 'paused'
+        document.body.dataset[channel] = 'paused'
       })
       return play.call(this)
     }

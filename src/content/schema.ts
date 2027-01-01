@@ -27,6 +27,7 @@ const line = { speaker: text, text }
 const choice = z.object({ label: text, next: text, meter: z.number().int().nonnegative().optional() })
 export const storySchema = z.object({
   start: text,
+  entries: z.array(text),
   nodes: z.record(text, z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('line'), ...line, next: text }),
     z.object({ kind: z.literal('choice'), ...line, choices: z.array(choice).min(2) }),

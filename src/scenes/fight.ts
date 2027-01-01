@@ -10,7 +10,7 @@ function required<T extends HTMLElement>(parent: HTMLElement, selector: string) 
   return element
 }
 
-export function mountFight(root: HTMLElement, meter: number, losses: number, finish: (outcome: Outcome) => void) {
+export async function mountFight(root: HTMLElement, meter: number, losses: number, finish: (outcome: Outcome) => void) {
   root.innerHTML = `
     <div class="fight">
       <div class="hud">
@@ -151,7 +151,7 @@ export function mountFight(root: HTMLElement, meter: number, losses: number, fin
   window.addEventListener('keyup', handleKeys, options)
   window.addEventListener('blur', clearInputs, options)
 
-  const destroy = createArena(arena, combat, () => heldSince === undefined ? 0 : Math.min(1, (combat.elapsed - heldSince) / balance.holdMs), (delta) => {
+  const destroy = await createArena(arena, combat, () => heldSince === undefined ? 0 : Math.min(1, (combat.elapsed - heldSince) / balance.holdMs), (delta) => {
     elapsed += delta
     combat.advance(delta)
     paint()

@@ -1,28 +1,45 @@
-import { character } from './character'
-import { Mesh, renderer } from './renderer'
+import { loadPerson } from './cast'
+import { stage } from './stage'
+import { building } from './office'
+import { Color, Fog } from 'three'
 
-export function portrait(canvas: HTMLCanvasElement, id: number) {
-  if (!canvas.getContext('webgl', { alpha: false, antialias: true })) return () => {}
-  const backdrop = new Mesh()
-  backdrop.box(0, 1, 2, 9, 6, .1, 0x193d43)
-  for (let i = -5; i < 6; i++) backdrop.box(i * .37, 1, 1.9, .06, 5, .1, 0x31585c)
-  const scene = renderer(canvas, backdrop)
-  const start = performance.now()
+export function portrait(canvas: HTMLCanvasElement, id: number, mood = 'dialogue') {
+  let disposed = false
   let frame = 0
-  let previous = -100
-  function draw(now: number) {
-    frame = requestAnimationFrame(draw)
-    if (now - previous < 40) return
-    previous = now
-    const time = (now - start) / 1000
-    const mesh = new Mesh()
-    character(mesh, 0, 0, id, { time, yaw: Math.PI + .13 * Math.sin(time * 2), speaking: time < 4 })
-    scene.draw(0, 0, 0, mesh, 1.08, id === 1 ? 1.74 : id === 2 ? 1.54 : 1.61)
-  }
-  draw(start)
+  let release: (() => void) | undefined
+  void loadPerson(id).then(person => {
+    if (disposed) return
+    const view = stage(canvas, 30)
+    release = view.destroy
+    const still = mood !== 'dialogue'
+    view.room(building())
+    view.scene.background = new Color(0xf0c896)
+    view.scene.fog = new Fog(0x395057, 2, 21)
+    view.actor(person)
+    const start = performance.now()
+    let last = start
+    function animate(now: number) {
+      frame = requestAnimationFrame(animate)
+      if (now - last < 33 || document.hidden) return
+      const elapsed = (now - start) / 1000
+      let motion = still ? 'Idle' : id === 1 ? 'Argue' : 'Talk'
+      if (mood === 'New Boss' && elapsed < 2.6) motion = 'Cheer'
+      if (mood === 'Thrown Out' && elapsed < 1.8) motion = 'Shrug'
+      person.update(Math.min(.1, (now - last) / 1000), motion, !still && elapsed < 5, id === 1)
+      last = now
+      const height = id === 2 || id === 5 ? 1.47 : 1.52
+      view.camera.position.set(.21 + .08 * Math.sin(elapsed * .38), height + .04, still ? 1.66 : 1.36)
+      view.camera.lookAt(0, height, 0)
+      view.draw()
+    }
+    animate(start)
+  }).catch(error => {
+    console.error(error)
+    canvas.hidden = true
+  })
   return () => {
+    disposed = true
     cancelAnimationFrame(frame)
-    scene.destroy()
-    canvas.getContext('webgl')?.getExtension('WEBGL_lose_context')?.loseContext()
+    release?.()
   }
 }

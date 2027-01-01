@@ -36,4 +36,4 @@ npm run test:e2e
 
 Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` to use an existing Chromium installation. The browser tests exercise touch, keyboard, and the ending paths at 360×640.
 
-The fight uses original articulated 3D models projected onto a Phaser canvas. Start blocking in the final 350 ms of a warning to avoid damage and gain 25% meter. See [the project plan](docs/PLAN.md) for the milestones and device playtest targets.
+Three.js renders the rigged Rocketbox cast while Phaser drives the encounter. WebGL 2 is required for the 3D scenes. See public/assets/LICENSES.md for sources. Start blocking in the final 350 ms of a warning to avoid damage and gain 25% meter. See [the project plan](docs/PLAN.md) for the milestones and device playtest targets.

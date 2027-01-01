@@ -53,7 +53,15 @@ it('can walk away from the boss and finish side missions before entering', () =>
   state.z = cabin.z
   state.step(.01, 0, 0, false)
   expect(state.atCabin).toBe(true)
-  for (let frame = 0; frame < 30; frame++) state.step(.02, 0, -1, false)
+  for (let frame = 0; frame < 80; frame++) state.step(.02, 0, -1, false)
   expect(state.atCabin).toBe(false)
   expect(state.finished).toBe(false)
+})
+
+it('keeps a straight walking lane from reception to the first file', () => {
+  const state = new Rush()
+  for (let frame = 0; frame < 270; frame++) state.step(1 / 60, 0, 1, false)
+  expect(state.collected).toBe(1)
+  state.step(.016, 0, 1, true)
+  expect(state.pace).toBe(2)
 })

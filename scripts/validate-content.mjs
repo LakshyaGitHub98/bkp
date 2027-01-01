@@ -37,6 +37,7 @@ function visit(id) {
   }
 }
 visit(story.start)
+for (const entry of story.entries) visit(entry)
 if (endings.size !== 3 || visited.size !== Object.keys(story.nodes).length) {
   throw new Error('Every story node and exactly three endings must be reachable')
 }

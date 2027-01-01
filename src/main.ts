@@ -14,7 +14,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) quiet()
 })
 import './style.css'
-import { getNode, startNode } from './core/story'
+import { getNode, startNode, officeScenario } from './core/story'
 import { loadLosses, saveLosses } from './services/save'
 
 const screen = document.querySelector<HTMLElement>('#screen')!
@@ -51,11 +51,13 @@ function card(kicker: string, title: string, message: string, buttons: HTMLButto
     accent.textContent = "Kalesh"
     heading.replaceChildren("Corporate ", accent)
   }
-  if (['Boss', 'Colleague', 'You'].includes(title)) {
+  if (['Boss', 'Colleague', 'You'].includes(title) || kicker === 'Ending' || title === 'Corporate Kalesh') {
     const face = document.createElement('canvas')
     face.className = 'speaker-face'
     screen.prepend(face)
-    dispose = portrait(face, title === 'Boss' ? 1 : title === 'Colleague' ? 2 : 0)
+    const still = kicker === 'Ending' || title === 'Corporate Kalesh'
+    if (still) face.classList.add('hero-portrait')
+    dispose = portrait(face, title === 'Boss' ? 1 : title === 'Colleague' ? 2 : 0, still ? title : 'dialogue')
   }
   if (kicker === 'Ending') screen.querySelector('article')!.classList.add('result')
   heading.focus()
@@ -101,9 +103,9 @@ function show(id: string) {
 function rush() {
   announce('begin')
   card('Office rush', 'Loading office…', '', [])
-  void import('./scenes/rush').then(({startRush}) => startRush(screen, () => {
+  void import('./scenes/rush').then(({startRush}) => startRush(screen, (completed) => {
     startingMeter = 0
-    show('fired')
+    show(officeScenario(completed))
   }, home)).catch(error => {
     console.error(error)
     card('Office rush', 'WebGL unavailable', 'Enable graphics acceleration or play story mode.', [button('Title screen', home, true)])

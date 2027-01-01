@@ -1,9 +1,23 @@
 {
   "start": "standup",
+  "entries": ["evidence", "deadline", "tea", "it", "missing"],
   "nodes": {
-    "standup": { "kind": "line", "speaker": "Boss", "text": "Daily stand-up hai. Sirf das minute lagenge.", "next": "sheet" },
-    "sheet": { "kind": "line", "speaker": "Colleague", "text": "Maine galat sheet bhej di. Poore office ko.", "next": "reply-all" },
-    "reply-all": { "kind": "line", "speaker": "Boss", "text": "As per my last email, mujhe bas ek naam chahiye.", "next": "fired" },
+    "evidence": { "kind": "line", "speaker": "Colleague", "text": "Printer chal gaya! Ye lo audit log. Sheet maine bheji thi. Main bhi cabin mein chalti hoon.", "next": "audit" },
+    "audit": { "kind": "choice", "speaker": "Boss", "text": "Proof laane ko bola tha. Poora investigation department kyun le aaye?", "choices": [
+      { "label": "Sir, time stamp padhiye.", "next": "timestamp" },
+      { "label": "Meera ko bolne do.", "next": "witness" }
+    ] },
+    "timestamp": { "kind": "line", "speaker": "You", "text": "Mail 6:05 pe gayi. Main 6 se aapki meeting mein tha. Camera bhi on tha.", "next": "deflect" },
+    "witness": { "kind": "line", "speaker": "Colleague", "text": "Meri galti thi, sir. Inhone toh mera printer bhi theek karaya.", "next": "deflect" },
+    "deflect": { "kind": "line", "speaker": "Boss", "text": "Meeting ka agenda sach pata karna nahi tha. HR ko ek naam chahiye.", "next": "fired" },
+    "deadline": { "kind": "line", "speaker": "You", "text": "Teen versions, ek deadline. Client ne pehla wala approve kiya. Ab toh appraisal?", "next": "credit" },
+    "credit": { "kind": "line", "speaker": "Boss", "text": "Presentation mein mera naam tha. Credit mera. Salary sheet tumhare login se gayi. Responsibility tumhari.", "next": "fired" },
+    "tea": { "kind": "line", "speaker": "Boss", "text": "Accounts ki chai pahunch gayi. Meri salary sheet bhi sabke paas pahunch gayi. Kisne bheji?", "next": "sheet" },
+    "it": { "kind": "line", "speaker": "You", "text": "IT waale bol rahe hain shared login band karo. Pichhle mahine bhi yahi hua tha.", "next": "reply-all" },
+    "missing": { "kind": "line", "speaker": "Colleague", "text": "Paanch files mil gayi? Ek aur cheez hai. Maine tumhare system se galat attachment bhej diya.", "next": "reply-all" },
+    "standup": { "kind": "line", "speaker": "Boss", "text": "Saat baje ki meeting cancel hai. Abhi kar lete hain. Aur haan, tumhara appraisal usi sheet mein hai.", "next": "sheet" },
+    "sheet": { "kind": "line", "speaker": "Colleague", "text": "Maine salary sheet galti se Reply All kar di. Tumhare login se. Boss ne sabko cabin mein bulaya hai.", "next": "reply-all" },
+    "reply-all": { "kind": "line", "speaker": "Boss", "text": "As per my last email, mujhe bas ek naam chahiye. Chair ghuma ke dekha toh tum hi dikhe.", "next": "fired" },
     "fired": { "kind": "choice", "speaker": "Boss", "text": "Galti kisne ki, matter nahi karta. You are out.", "choices": [
       { "label": "Chup-chaap chale jao", "next": "ending_walk" },
       { "label": "Ab bahut ho gaya!", "next": "confront" }

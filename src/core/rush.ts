@@ -1,5 +1,5 @@
 export const desks = [5, 12, 19, 26, 33, 40].flatMap((z, index) =>
-  [-8, 8, index % 2 ? -2 : 2].map((x) => ({ x, z })),
+  [-8, 8, index % 2 ? -2.85 : 2.85].map((x) => ({ x, z })),
 )
 export const counters = [3, 17, 31, 44].map((z, i) => ({ x: i % 2 ? -8 : 8, z }))
 export const files = [
@@ -65,7 +65,7 @@ export class Rush {
     this.time += dt
     this.delay = Math.max(0, this.delay - dt)
     this.boost = Math.max(0, this.boost - dt)
-    const speed = this.delay > 0.9 ? 0 : this.boost > 0 ? 10 : sprint ? 7 : 4.6
+    const speed = this.delay > 0.9 ? 0 : this.boost > 0 ? 5.3 : sprint ? 4.1 : 1.75
     const stride = (speed * dt) / Math.max(1, Math.hypot(side, forward))
     const dx = stride * (side * Math.cos(this.yaw) + forward * Math.sin(this.yaw))
     const dz = stride * (forward * Math.cos(this.yaw) - side * Math.sin(this.yaw))
@@ -79,7 +79,7 @@ export class Rush {
     if (!blocked(x, this.z)) this.x = x
     if (!blocked(this.x, z)) this.z = z
     const travel = Math.hypot(oldX - this.x, oldZ - this.z)
-    this.pace = speed > 5 ? 2 : 1
+    this.pace = speed > 3 ? 2 : 1
     this.gait += travel * (this.pace === 2 ? 2.8 : 4.1)
     if (travel > .00001) {
       const turn = Math.atan2(this.x - oldX, this.z - oldZ) - this.facing
