@@ -13,7 +13,7 @@ const sources=new Map<string,ReturnType<GLTFLoader['loadAsync']>>()
 function source(name:string){
  let data=sources.get(name)
  if(!data){
-  data=loader.loadAsync(import.meta.env.BASE_URL+'assets/cast/'+files[name]+'.glb?wardrobe=1')
+  data=loader.loadAsync(import.meta.env.BASE_URL+'assets/cast/'+files[name]+'.glb?wardrobe=2')
   sources.set(name,data)
   data.catch(()=>sources.delete(name))
  }

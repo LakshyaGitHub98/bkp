@@ -8,8 +8,8 @@ import { cabin, Rush } from '../core/rush'
 export async function floor(canvas: HTMLCanvasElement) {
   const cast = await Promise.all([0, 1, ...staff.map(worker => worker.id)].map(loadPerson))
   const scene = stage(canvas, 60)
-  scene.scene.background = new Color(0xf5c596)
-  scene.scene.fog = new Fog(0xeecba1, 12, 63)
+  scene.scene.background = new Color(0xd6dce1)
+  scene.scene.fog = new Fog(0xd6dce1, 12, 63)
   scene.room(building())
   const moving = scene.room(actors(new Rush()))
   for (const person of cast) scene.actor(person)

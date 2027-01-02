@@ -34,8 +34,7 @@ export function epilogue(view: ReturnType<typeof stage>) {
       add(side * 1.83, .026, 0, .07, .01, 80, 0xffe3a9)
       for (let j = -3; j < 9; j++) {
         const z = j * 3.5
-        add(side * 3.2, 1.5, z, .26, 3, .28, 0x563d2c)
-        add(side * 3.2, 3.6, z, 2.8, 3.4, 3.1, j % 2 ? 0x587843 : 0x344f35)
+        view.tree(path,side*3.7,50,z,5.5+Math.sin(j))
         add(side * 1.1, .031, z, .055, .01, 1, 0xffdeb3)
       }
     }

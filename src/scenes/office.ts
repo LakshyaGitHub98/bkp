@@ -16,13 +16,13 @@ export function building() {
     for (let j = -16; j < 64; j += 5) {
       const h = 5 + Math.abs((j * 7) % 16)
       box(side * 23, h / 2 - 7, j, 7, h, 4.9, 0x557887)
-      for (let k = 1; k < h; k += 1.3) box(side * 19.47, k - 7, j, 0.1, 0.55, 4.4, 0xffce8a)
+      for (let k = 1; k < h; k += 1.3) box(side * 19.47, k - 7, j, 0.1, 0.55, 4.4, 0x98afbd)
     }
   }
-  box(0, 6, 23, 24, 0.25, 54, 0xc1b599)
+  box(0, 6, 23, 24, 0.25, 54, 0xced1cf)
   for (let j = -3; j < 50; j += 4) {
     box(0, 5.74, j, 24, 0.32, 0.22, 0x485259)
-    for (const x of [-8, 0, 8]) box(x, 5.53, j, 4, 0.12, 0.54, 0xfff7cc)
+    for (const x of [-8, 0, 8]) box(x, 5.53, j, 4, 0.12, 0.54, 0xffffff)
   }
   for (const { x, z } of desks) {
     box(x, 0.014, z, 4.15, 0.02, 1.77, 0x52616d)
@@ -30,7 +30,7 @@ export function building() {
       box(x + side * 1.67, 0.47, z, 0.16, 0.94, 1.26, 0x253549)
       box(x + side * 0.84, 1.23, z, 0.14, 0.54, 0.14, 0x273945)
       box(x + side * 0.84, 1.58, z, 1.21, 0.76, 0.12, 0x1a2836)
-      box(x + side * 0.84, 1.58, z - 0.07, 1.11, 0.65, 0.04, 0x16627b)
+      box(x + side * 0.84, 1.58, z - 0.07, 1.11, 0.65, 0.04, 0x334758)
       for (let line = 0; line < 4; line++)
         box(
           x + side * 0.84 - 0.16,
@@ -39,7 +39,7 @@ export function building() {
           0.48 + line * 0.08,
           0.038,
           0.02,
-          line === 1 ? 0xffc556 : 0x66dacf,
+          line === 1 ? 0xffc556 : 0xaabdc2,
         )
       box(x + side * 0.84, 1.05, z - 0.46, 0.84, 0.045, 0.27, 0x324552)
     }

@@ -25,3 +25,11 @@ body:has(.journey) .sound {top:auto;bottom:8px}
  .morning h1 {font-size:13vw;text-align:center}
  .morning .play {margin-top:auto}
 }
+.morning em {color:#f9f8f1}
+.morning button,.journey .active {border-radius:5px;background:#202429df;color:white;border:1px solid #ffffff6b;box-shadow:0 2px 6px #0002}
+.morning .play {background:#f7f6ef;color:#1f2428}
+.journey .objective {border:0;border-radius:3px;background:#17191bbd;color:white;padding:9px 13px}
+.journey .objective small {display:none}
+.journey .objective strong {font-weight:600;font-size:15px}
+.journey .objective strong:before {content:"";display:inline-block;width:9px;height:9px;border:3px solid #ffcf48;transform:rotate(45deg);margin-right:11px}
+.journey .stick {background:#18191a5c}

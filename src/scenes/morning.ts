@@ -1,3 +1,7 @@
+import { commute } from './commute'
+import { hoodieLoan } from './hoodie'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { locator } from './locator'
 import * as T from 'three'
 import { morning as copy } from '../content/morning'
 import { sfx, startSound, stopVoice, verdictVoice, volumeControl } from '../services/game-sound'
@@ -27,21 +31,33 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   const caption=page.querySelector('output')!
   const stick=page.querySelector<HTMLElement>('.stick')!
   const knob=stick.querySelector('i')!
+  const locate=locator(stick)
   journey.append(volumeControl())
   for(const actor of [pg,ssb,office]){view.actor(actor);actor.root.visible=actor===pg}
   const room=new T.Group(), field=new T.Group(), street=new T.Group()
   const sets=[room,field,street]
   view.scene.add(...sets)
-  const sun=new T.PointLight(0xffb965,16,8)
+  const sun=new T.PointLight(0xfff6df,14,8)
   sun.position.set(-2,2,-4)
   room.add(sun)
   const cube=new T.BoxGeometry()
   const palette=new Map<number,T.MeshStandardMaterial>()
   function box(parent:T.Group,x:number,y:number,z:number,w:number,h:number,d:number,color:number) {
-    if(!palette.has(color))palette.set(color,new T.MeshStandardMaterial({color,roughness:.85}))
-    const obj=view.add(cube,palette.get(color)!)
+    if(!palette.has(color)){
+      const material=new T.MeshStandardMaterial({color,roughness:.85})
+      if(color===0xfaffff)material.emissive.setHex(0xb1c2d5)
+      else if(color===0xeef6ff)view.surface.finish(material,0,9)
+      else if(color===0xfdfcfb)view.surface.finish(material,1,3)
+      else if(color===wood||color===0x66341f)view.surface.finish(material,2,1.5)
+      else if(Math.max(w,h,d)>2)view.surface.finish(material,3,2)
+      palette.set(color,material)
+    }
+    const bedding=parent===room && x< -2 && y>.6 && y<.82
+    const obj=view.add(bedding?new RoundedBoxGeometry(1,1,1,3,.12):cube,palette.get(color)!)
     obj.position.set(x,y,z)
     obj.scale.set(w,h,d)
+    obj.receiveShadow=true
+    obj.castShadow=h>.3&&h<3&&w<4
     parent.add(obj)
     return obj
   }
@@ -63,14 +79,15 @@ export async function morning(root:HTMLElement, enter:()=>void) {
     const panel=view.add(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}))
     parent.add(panel)
     panel.position.set(x,y,z)
+    if(parent===street)panel.scale.x=-1
     return panel
   }
-  const wood=0x844631, gold=0xffad39, teal=0x165456, cream=0xf7dab0
+  const wood=0xb1947e, gold=0xb39455, teal=0xb0b8af, cream=0xf1eee2
   // Leave the central corridor clear all the way to the door.
-  for(let i=0;i<19;i++)box(room,0,-.06,3-i*.51,7,.12,.505,i%2?0xad7957:0xb9815d)
-  for(const side of [-1,1])box(room,side*3.46,1.75,-1,.1,3.5,9,teal)
-  box(room,0,3.52,-1,7,.1,10,cream)
-  box(room,0,1.75,-6.25,7,3.5,.16,0x35706c)
+  for(let i=0;i<19;i++)box(room,0,-.06,3-i*.51,7,.12,.505,wood)
+  for(const side of [-1,1])box(room,side*3.46,1.75,-1,.1,3.5,11,teal)
+  box(room,0,3.52,-1,7,.1,11,cream)
+  box(room,0,1.75,-6.25,7,3.5,.16,0xccc9bb)
   box(room,0,.09,-6.1,7,.18,.08,wood)
   box(room,0,1.23,-6.07,1.62,2.5,.16,cream)
   box(room,0,1.18,-5.96,1.43,2.36,.12,wood)
@@ -80,14 +97,14 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   box(room,0,.015,-4.75,1.7,.03,.89,teal)
   for(let i=0;i<3;i++)box(room,0,.034,-4.46-i*.26,1.55,.01,.035,gold)
   // Grilled window, curtains and a narrow city skyline in morning haze.
-  box(room,-2.08,1.98,-6,2.06,1.88,.14,0xffcd77)
+  box(room,-2.08,1.98,-6,2.06,1.88,.14,0xfaffff)
   for(let i=0;i<10;i++){
     const h=.18+(i*7%5)*.1
-    box(room,-2.95+i*.19,1.09+h/2,-5.89,.18,h,.04,0xde8453)
+    box(room,-2.95+i*.19,1.09+h/2,-5.89,.18,h,.04,0x85919a)
   }
   for(let i=0;i<5;i++)box(room,-3+i*.46,1.97,-5.8,.035,1.9,.06,wood)
   for(const y of [1.04,1.98,2.92])box(room,-2.08,y,-5.75,2.18,.07,.14,wood)
-  for(let i=0;i<5;i++)box(room,-3.27+i*.105,1.87,-5.6-i%2*.06,.13,2.34,.12,i%2?0xc2502c:0xdd6132)
+  for(let i=0;i<5;i++)box(room,-3.27+i*.105,1.87,-5.6-i%2*.06,.13,2.34,.12,i%2?0x68777c:0x819093)
   box(room,-2.1,.27,-2.92,1.63,.54,3.45,wood)
   box(room,-2.1,.62,-2.92,1.65,.22,3.4,cream)
   box(room,-2.1,.78,-4.13,1.23,.18,.63,0xffeee1)
@@ -110,46 +127,90 @@ export async function morning(root:HTMLElement, enter:()=>void) {
     blade.rotation.y=i*2*Math.PI/3
     box(blade,.53,0,0,1.05,.045,.15,wood)
   }
-  box(field,0,-.07,-9,90,.12,60,0x719354)
-  box(field,0,0,-9,6,.04,34,0xb54e36)
+  box(field,0,-.07,-9,90,.12,60,0x8a935e)
+  box(field,0,0,-9,6,.04,34,0xaf6954)
   for(let i=-3;i<=3;i++)box(field,i,.025,-9,.04,.015,34,cream)
   box(field,0,.04,-14,6,.02,.32,0xffffff)
   for(const side of [-1,1]){
     box(field,side*3,1.9,-14,.16,3.8,.16,cream)
     for(let i=0;i<10;i++){
       box(field,side*3.4,.27,-i*2,.3,.54,.3,i%2?cream:gold)
-      box(field,side*8,1,-i*4,.42,2,.42,wood)
-      box(field,side*8,3,-i*4,3,3,3,0x337051)
+      view.tree(field,side*(6+i%3),0,4-i*4,5+i%4)
     }
   }
   sign(field,0,3.2,-14,6,1,copy.finish,'#234535','#fff4cd')
-  box(street,0,-.1,-9,26,.2,46,0x777378)
-  for(let i=0;i<10;i++){
-    box(street,0,.012,-i*2,.1,.02,.94,cream)
-    for(const side of [-1,1]){
-      const x=side*5.8,z=3-i*3
-      box(street,x,3,z,4,6+i%3,2.98,[0xd77c4e,0xa5b5a1,cream][i%3]!)
-      for(const y of [1.5,4.15])box(street,side*3.79,y,z,.08,1.35,1.4,teal)
-      box(street,side*3.47,.08,z,.75,.16,3,cream)
-    }
+  street.scale.x=-1
+  const traffic=commute(view,street)
+  const carried=hoodieLoan(view,false)
+  carried.chair.visible=false
+  carried.hoodie.visible=false
+  box(street,-5.91,-.14,-10,4.65,.26,46,0x79775c)
+  box(street,14,-.23,-10,4,.18,46,0x827f77)
+  // The walking strip runs alongside the elevated metro.
+  box(street,0,-.1,-9,7.2,.2,46,0xfdfcfb)
+  box(street,8,-.24,-9,9,.2,46,0x88898b)
+  for(let i=0;i<19;i++){
+    const z=4-i*1.6
+    box(street,3.6,-.04,z,.25,.23,1.58,i%2?0x565553:0xe6e3dd)
+    box(street,7.4,-.132,z,.11,.01,.78,cream)
+    box(street,-4.1,1,z,.08,2,.055,0x414649)
   }
-  box(street,-2.2,.54,-7,2.35,1.08,1.17,teal)
-  for(const x of [-3.31,-1.09])box(street,x,1.26,-7,.07,2.52,.07,wood)
-  for(let i=0;i<10;i++)box(street,-3.37+i*.26,2.56,-7.44,.26,.12,2.76,i%2?cream:0xc72d23).rotation.x=.09
-  sign(street,-2.2,2.18,-6.06,2.58,.58,copy.sign,'#aa301e','#fff5c8')
-  for(let i=0;i<4;i++)box(street,-1.32-i*.21,1.2,-6.55,.13,.24,.13,0xc67335)
-  box(street,-2.7,1.36,-6.65,.5,.56,.42,0xb8c9ca)
-  const steam=Array.from({length:5},()=>box(street,-2.7,1.7,-6.65,.07,.08,.07,cream))
-  box(street,0,4,-19,12,8,.5,0x193745)
-  for(let i=-4;i<=4;i++)for(let j=0;j<4;j++)box(street,i*1.26,3.9+j*1.12,-18.68,1.15,1,.08,0x488494)
+  for(const y of [.14,.96,1.96])box(street,-4.1,y,-10,.12,.075,30,0x414649)
+  for(let i=0;i<5;i++){
+    const z=3-i*8
+    box(street,9,3.6,z,1.3,7.4,1.6,0xc2bdb6)
+    box(street,9,6.4,z,3.8,1.4,1.9,0xbfbdb5)
+    box(street,-12,5,z,10,12+i%3*3,7.95,0xeef6ff)
+    box(street,20,7,z,10,16+i%3*4,7.95,0xeef6ff)
+    view.tree(street,-4.9,0,z,7+i%3)
+    if(i%2===0)view.tree(street,3.39,0,z-2,6+i*.45)
+  }
+  for(const y of [7.5,8.68])box(street,9,y,-11,5,1,55,0xd0cfca)
+  box(street,9,8.03,-11,4.8,.28,55,0x777774)
+  box(street,-2.2,.51,-7,2.28,1.02,1.1,wood)
+  box(street,-2.2,1.04,-7,2.48,.062,1.24,0x89867e)
+  for(const x of [-3.31,-1.09])box(street,x,1.26,-7,.055,2.73,.055,wood)
+  const tarp=new T.PlaneGeometry(2.95,2.98,48,16)
+  const cloth=tarp.attributes.position!
+  for(let i=0;i<cloth.count;i++){
+    const u=cloth.getX(i),v=cloth.getY(i)
+    const sag=.15*u*u+.036*Math.sin(u*24+v)+.021*Math.sin(u*16-2*v)
+    cloth.setXYZ(i,u,v,sag-.22*Math.max(0,Math.abs(v)-1.19)*3)
+  }
+  tarp.computeVertexNormals()
+  const cover=view.add(tarp,new T.MeshStandardMaterial({side:T.DoubleSide,color:0x344b65,roughness:.63}))
+  cover.rotation.x=-Math.PI/2
+  cover.position.set(-2.2,2.52,-7.4)
+  cover.castShadow=true
+  street.add(cover)
+  sign(street,-2.2,.69,-6.385,1.84,.4,copy.sign,'#b79c68','#472c20')
+  function vessel(x:number,y:number,z:number,r:number,h:number,color:number){
+    const cup=view.add(new T.CylinderGeometry(r,r*.84,h,20),new T.MeshStandardMaterial({color}))
+    cup.position.set(x,y,z)
+    street.add(cup)
+  }
+  for(let i=0;i<6;i++)vessel(-1.3-i*.16,1.136,-6.55,.055,.13,0xf4e8d8)
+  for(let i=0;i<3;i++)vessel(-1.38,1.24,-6.84-i*.27,.115,.34,0x94897c)
+  vessel(-2.7,1.29,-6.76,.265,.44,0x626361)
+  vessel(-2.7,1.52,-6.76,.284,.039,0xcfcfce)
+  vessel(-3.1,.2,-6.11,.175,.4,0xd9d6c5)
+  const steam=Array.from({length:5},()=>{
+    const puff=view.add(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({transparent:true,opacity:.16,depthWrite:false}))
+    street.add(puff)
+    return puff
+  })
+  box(street,0,9,-19.5,15,18,.9,0xeef6ff)
+  box(street,0,3.24,-18.8,7,.25,2.55,0x505656)
+  for(const x of [-2.94,2.94])box(street,x,1.6,-17.8,.18,3.2,.18,0x41474b)
   box(street,0,1.48,-18.54,3,2.96,.16,0x0b1c28)
-  for(const x of [-.75,.75])box(street,x,1.4,-18.39,1.39,2.8,.12,0x63959c)
-  sign(street,0,3.48,-18.22,5,.85,copy.gate,'#0c2134','#ffdb96')
+  for(const x of [-.75,.75])box(street,x,1.4,-18.39,1.39,2.8,.12,0x71828b)
+  sign(street,0,4.13,-18.22,3.7,.76,copy.gate,'#394451','#ffffff')
   let vendor:typeof hero|undefined
   let closed=false
   void loadLook('bhola').then(person=>{
     if(closed)return
     vendor=person
+    person.root.scale.x*=-1
     view.actor(person)
     street.add(person.root)
     person.root.position.set(-2.15,0,-7.86)
@@ -175,6 +236,7 @@ export async function morning(root:HTMLElement, enter:()=>void) {
     phase=next
     if(next===4){
       closed=true
+      traffic.dispose()
       controller.abort()
       cancelAnimationFrame(frame)
       textures.forEach(t=>t.dispose())
@@ -183,16 +245,17 @@ export async function morning(root:HTMLElement, enter:()=>void) {
       return
     }
     if(next!==3){x=0; travel=0}
-    if(next===1)guided=false
+    if(next===1){guided=false;traffic.populate()}
+    carried.hoodie.visible=next>=2
     const scene=Math.min(2,next)
     hero.root.visible=false
     hero=[pg,ssb,office][scene]!
     hero.root.visible=true
     canvas.dataset.look=hero.look
     sets.forEach((set,i)=>set.visible=i===scene)
-    const sky=next===0?0x31535b:next===1?0x97ccdc:0xffce94
+    const sky=next===0?0x31535b:0xdbe1e5
     view.scene.background=new T.Color(sky)
-    view.scene.fog=next===0?null:new T.Fog(sky,10,34)
+    view.scene.fog=next===0?null:new T.Fog(sky,13,50)
     const place=[copy.city,copy.course,copy.street,copy.gate][next]!
     const goal=[copy.door,copy.run,copy.chai,copy.enter][next]!
     journey.querySelector('small')!.textContent=place
@@ -261,7 +324,7 @@ export async function morning(root:HTMLElement, enter:()=>void) {
       const oldX=x,oldZ=travel
       if(!track||!verdict){
         x=T.MathUtils.clamp(x+dx*step*speed,-limit,limit)
-        if(phase>=2 && travel>4.7 && travel<8.2)x=Math.max(-.7,x)
+        if(phase>=2 && travel>5 && travel<8.2)x=Math.min(.68,x)
         travel=Math.max(phase===3?5.5:0,travel+dz*step*speed)
         if(phase===2&&travel>5.5)change(3)
         else if(phase===3&&travel>=17){change(4);return}
@@ -276,19 +339,22 @@ export async function morning(root:HTMLElement, enter:()=>void) {
         }
         if(verdict&&elapsed>=2){change(2);frame=requestAnimationFrame(render);return}
       }
+      locate(phase,x,travel)
       const moving=x!==oldX||travel!==oldZ
       hero.root.rotation.y=moving?Math.atan2(x-oldX,oldZ-travel):Math.PI
       hero.root.position.set(x,track ? .04 : 0,-travel)
       hero.update(step,moving?track?'Run':'Walk':'Idle')
       advance.classList.toggle('active',guided)
-      const distance=indoor?2.75:3.45
-      view.camera.position.set(x*.82,indoor?1.92:2.2,-travel+distance)
-      view.camera.lookAt(x*.8-(phase===2 ? .48 : 0),1.15,-travel-1.8)
+      const distance=indoor?3.16:3.45
+      view.camera.position.set(x*.82+(phase>=2?(canvas.clientWidth>740?.88:.27):0),indoor?1.78:1.58,-travel+distance)
+      view.camera.lookAt(x*.8+(phase===2 ? .94 : phase===3 && travel<7 ? .48 : 0),1.15,-travel-1.8)
       if(track&&verdict){
         view.camera.position.set(x+.34,1.44,-travel-2.3)
         view.camera.lookAt(x,1.29,-travel)
       }
       if(phase>=2){
+        traffic.tick(now*.001,step)
+        carried.update(0,hero,undefined,false)
         vendor?.update(step,phase===3&&elapsed<2?'Talk':'Idle',phase===3&&elapsed<2)
         steam.forEach((p,i)=>{
           const t=(now/1350+i*.2)%1
@@ -305,6 +371,7 @@ export async function morning(root:HTMLElement, enter:()=>void) {
       view.camera.position.set(.12+.13*Math.sin(now/2100),1.42,wide ? .28 : 1.46)
       view.camera.lookAt(wide?-.55:.18,wide?1.23:1.41,-2)
     }
+    view.dayShadow(phase>=1,travel)
     view.draw()
     if(play.disabled)play.disabled=false
     frame=requestAnimationFrame(render)

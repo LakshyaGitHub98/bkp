@@ -48,3 +48,9 @@ body:has(.shift) .sound {top:auto;bottom:5px;min-height:36px}
 .live .speaking .run {bottom:66px}
 .live .quest {max-width:69%}
 @media(max-width:740px){.live .chat {font-size:13px;padding:7px 9px}}
+.live .quest,.live .topline,.live .world button,.live .subtitle,.live .scene-panel {background:#191b1ee0;color:#fff;border-radius:4px}
+.live .quest strong:before {content:"◇";color:#ffcf48;margin-right:8px}
+.live .quest small {color:#ddd}
+.live .pin {background:none;color:white;text-shadow:0 1px 4px black}
+.live .pin:after {content:"";display:block;width:11px;height:11px;margin:6px auto;border:3px solid #ffcf48;background:#191b1ec9;transform:rotate(45deg)}
+.live .world .go.near {background:#ffcf48;color:#191b1e}

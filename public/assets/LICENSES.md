@@ -2,7 +2,7 @@
 
 The office, boardroom and props use project geometry. Typography uses system fonts.
 
-The fourteen rigged human models in cast/ use the [Microsoft Rocketbox library](https://github.com/microsoft/Microsoft-Rocketbox) via [Avatar Studio's GLB exports](https://github.com/memoriesrohit/avatar-studio/tree/main/models). This edition combines and recolours clothing meshes, adds original accessories and a hoodie prop, reduces embedded textures, prunes unused meshes, samples animation tracks and retains nine facial shape keys. Walking uses the supplied motion capture. Sprinting and combat layer joint rotations on the captured poses.
+The fourteen rigged human models in cast/ use the [Microsoft Rocketbox library](https://github.com/microsoft/Microsoft-Rocketbox) via [Avatar Studio's GLB exports](https://github.com/memoriesrohit/avatar-studio/tree/main/models). This edition combines and recolours clothing meshes, adds original accessories and a hoodie prop, retains normal and roughness maps, compresses embedded textures, prunes unused meshes, samples animation tracks and retains nine facial shape keys. Walking uses the supplied motion capture. Sprinting and combat layer joint rotations on the captured poses.
 
 ## Model manifest
 
@@ -86,3 +86,7 @@ PG room, track, street, props and signs are original Three.js geometry and canva
 | None approved | — | — | — | — |
 
 The historical last-shot.mp3 entry above does not document the rights holder and permission document required for current use. No runtime playback. The Pages build excludes it and the entire licensed directory until individual files have verified entries.
+
+## Daylight environment
+
+The files in `daylight/` were generated for Corporate Kalesh with OpenAI ImageGen. The four WebP tiles contain office glass (0), paving (1), oak (2) and plaster (3). The neem tree uses a separate alpha cutout. The street geometry, map and controls are project code. No third-party game screenshots or textures are bundled.

@@ -20,7 +20,7 @@ export async function createArena(
   view.actor(hero)
   view.actor(boss)
   view.room(boardroom())
-  view.scene.background = new T.Color(0xffc280)
+  view.scene.background = new T.Color(0xd6dce1)
   const label = document.createElement('strong')
   label.className = 'damage'
   const timer = document.createElement('div')

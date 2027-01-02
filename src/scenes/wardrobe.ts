@@ -3,14 +3,14 @@ const V = T.Vector3
 type Garment = T.SkinnedMesh<T.BufferGeometry, T.MeshStandardMaterial>
 export const wardrobe = {
   pg: ['arjun', 'Arjun', 'PG room', 1, 1, 'tee', 0x838447, 0x333e44],
-  office: ['arjun', 'Arjun', 'Office', 1, 1, 'rolled', 0x92c6eb, 0x203049],
+  office: ['arjun', 'Arjun', 'Office', 1, 1, 'rolled', 0x809fbc, 0x203049],
   night: ['arjun', 'Arjun', 'Late night', 1.045, 1, 'shirt', 0x77787f, 0x242535],
   ssb: ['arjun', 'Arjun', 'SSB', 1, 1, 'shirt', 0xfafafa, 0x1e2432],
   run: ['arjun', 'Arjun', 'Epilogue', 1, 1, 'tee', 0xa74f37, 0x243847],
   sharma: ['daniel', 'Sharma ji', 'Pantry', 1.03, .90, 'tee', 0xf1d9ad, 0x87664a],
   khanna: ['james', 'Khanna', 'VP', 1.24, 1.045, 'orig'],
   rocky: ['leo', 'Rocky', 'Colleague', .94, 1.025, 'shirt', 0xf65b37, 0x273353],
-  neha: ['aisha', 'Neha', 'QA', 1.045, .995, 'tee', 0x00867d, 0x26446e],
+  neha: ['aisha', 'Neha', 'QA', 1.045, .995, 'tee', 0x10635e, 0x26446e],
   hr: ['hannah', 'Priya', 'HR', .965, 1.04, 'formal'],
   golu: ['carlos', 'Golu', 'Intern', 1.01, .915, 'tee', 0xfbb827, 0x273653],
   bhola: ['ethan', 'Bhola', 'Tapri', .93, .948, 'tee', 0xebe6ce, 0x3d685d],
@@ -55,7 +55,7 @@ export function dress(model: T.Object3D, look: Look, shorts?: Garment) {
   function paint(m: Garment, color: number, cut = '', grain = 0) {
     if (!m) return
     const mat = m.material = m.material.clone()
-    mat.color.set(color); mat.roughness = .9; mat.metalness = 0
+    mat.color.set(color); mat.roughness = .96; mat.metalness = 0
     mat.customProgramCacheKey = () => cut + grain
     mat.onBeforeCompile = s => {
       s.vertexShader = 'varying vec3 rest;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrest=position;')
@@ -78,8 +78,8 @@ export function dress(model: T.Object3D, look: Look, shorts?: Garment) {
   for (let [k, v] of Object.entries(parts)) v.visible = ['Body', 'Hair', 'Shoes', 'Skin_' + (rolled ? 'tee' : outfit), 'Outfit_' + outfit, 'Top_' + outfit, ...(orig || formal ? [] : ['Trousers'])].includes(k)
   const col = parts['Top_' + outfit]!
   if (!orig && !formal) {
-    paint(col, top, rolled ? 'if(x>.417)discard;' : '', look === 'office' ? .047 : .014)
-    paint(parts.Trousers!, trouser, look === 'run' ? 'if(y<.59)discard;' : look === 'pg' ? 'if(x>.149 && y<.92) diffuseColor.rgb+=vec3(.08);' : '')
+    paint(col, top, rolled ? 'if(x>.438)discard;' : '', look === 'office' ? .016 : .014)
+    paint(parts.Trousers!, trouser, look === 'neha' ? 'if(y>.685)discard;' : look === 'pg' ? 'if(x>.149 && y<.92) diffuseColor.rgb+=vec3(.08);' : '')
   }
 
   const ink = 0x292120
@@ -99,10 +99,14 @@ export function dress(model: T.Object3D, look: Look, shorts?: Garment) {
     for (let side of [-1, 1]) box(B, c, side * .047, 1.495, .114, .026, .115, .023, -side * .6)
   }
   function shoe(c: number) { paint(parts.Shoes!, c, 'if(y<.039) diffuseColor.rgb=vec3(.68,.62,.55);') }
-  function cuff(side: number, c: number, y: number, rad: number, len: number) {
-    const joint = side > 0 ? 'LeftForeArm' : 'RightForeArm'
-    const v = bones[joint]!.getWorldPosition(new V())
-    place(joint, new T.CylinderGeometry(rad, rad * .98, len, 30), c, v.x - side * .006, y, v.z + .07, side * .095)
+  function cuff(side:number) {
+    const key=side>0?'LeftForeArm':'RightForeArm'
+    const elbow=bones[key]!.getWorldPosition(new V())
+    const axis=(side>0?L:R).clone().sub(elbow).normalize()
+    const geo=new T.CylinderGeometry(.059,.066,.096,22)
+    geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new V(0,1,0),axis))
+    elbow.addScaledVector(axis,.04)
+    place(key,geo,0x7395af,elbow.x,elbow.y,elbow.z)
   }
   function glasses() {
     for (const s of [-1, 1]) {
@@ -140,7 +144,20 @@ export function dress(model: T.Object3D, look: Look, shorts?: Garment) {
     }
   }
   if (look === 'office') {
-    for (let s of [-1, 1]) cuff(s, 0x85b5d7, 1.148, .063, .084)
+    pinHair(0x201b18,true)
+    rope(B,0x14202b,[[-.076,1.515,.046],[-.082,1.527,-.056],[0,1.527,-.102],[.082,1.527,-.056],[.076,1.515,.046]],.011)
+    box(P,0x281f1c,0,1.008,-.095,.255,.028,.039)
+    const watch=new T.MeshStandardMaterial({color:0x232426,roughness:.29,metalness:.35})
+    place('LeftHand',new T.CylinderGeometry(.044,.044,.035,24),watch,L.x,L.y+.037,L.z)
+    const shirt=col.geometry=col.geometry.clone()
+    const vertices=shirt.getAttribute('position')
+    for(let i=0;i<vertices.count;i++){
+      const x=vertices.getX(i),y=vertices.getY(i),z=vertices.getZ(i)
+      const fit=Math.exp(-((y-1.12)**2)/.019)*Math.max(0,1-Math.abs(x)*3.8)
+      vertices.setZ(i,z+Math.sign(z)*fit*(.009*Math.sin(90*y+12*x)+.012))
+    }
+    shirt.computeVertexNormals()
+    for (let s of [-1, 1]) cuff(s)
     rope(B, 0x122c4b, [[-.074, 1.531, .029], [-.089, 1.436, .12], [-.024, 1.189, .171], [.077, 1.436, .127], [.069, 1.531, .034]], .008)
     box(B, 0x30445d, -.026, 1.133, .181, .086, .121, .012, -.13)
     box(B, 0xf1f3eb, -.026, 1.129, .191, .077, .092, .004, -.13)
@@ -216,10 +233,17 @@ export function dress(model: T.Object3D, look: Look, shorts?: Garment) {
     glasses()
     orb(A, ink, hx - .062, hy + .148, hz - .067, .069, .076, .067)
     orb(A, ink, hx - .103, hy + .026, hz - .082, .046, .13, .049, -.22)
-    const skirt = new T.CylinderGeometry(.145, .222, .48, 48); skirt.scale(1, 1, .73)
-    place(P, skirt, 0x008c7f, 0, .889, .004)
-    const hem = new T.CylinderGeometry(.216, .221, .022, 48); hem.scale(1, 1, .741)
-    place(P, hem, 0xffb850, 0, .663, .004)
+    const skirt = new T.CylinderGeometry(.164, .221, .48, 48, 10); skirt.scale(1, 1, .86)
+    const cloth=skirt.attributes.position!
+    for(let i=0;i<cloth.count;i++){
+      const x=cloth.getX(i),z=cloth.getZ(i)
+      const pleat=1+.026*Math.cos(15*Math.atan2(z,x))
+      cloth.setXYZ(i,x*pleat,cloth.getY(i),z*pleat)
+    }
+    skirt.computeVertexNormals()
+    place(P, skirt, 0x14645c, 0, .889, .004)
+    const hem = new T.CylinderGeometry(.216, .221, .022, 48); hem.scale(1, 1, .88)
+    place(P, hem, 0xab915e, 0, .663, .004)
     for (let k = 0; k < 5; k++)orb(B, 0xf3b849, 0, 1.32 - k * .049, .154, .006, .006, .006)
     rope(B, 0x452624, [[-.128, 1.409, .01], [-.119, 1.374, .14], [.02, 1.18, .178], [.225, .884, .118]], .016)
     box(P, 0x583128, .224, .813, .101, .218, .275, .109, .085)

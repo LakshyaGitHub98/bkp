@@ -1,3 +1,4 @@
+import { locator } from './locator'
 import { dialogue, locations, staffChat } from '../content/night-shift'
 import type { NightShift } from '../core/night-shift'
 import { tower } from './tower'
@@ -17,6 +18,7 @@ export async function roam(world:HTMLElement, game:NightShift, signal:AbortSigna
   const options={signal:controller.signal}
   const stick=world.querySelector<HTMLElement>('.stick')!
   const knob=stick.querySelector('i')!
+  const locate=locator(stick)
   const go=world.querySelector<HTMLButtonElement>('.go')!
   const chat=world.querySelector<HTMLButtonElement>('.chat')!
   const run=world.querySelector<HTMLButtonElement>('.run')!
@@ -83,6 +85,7 @@ export async function roam(world:HTMLElement, game:NightShift, signal:AbortSigna
       game.yaw+=dt*2*(held('KeyE')-held('KeyQ'))
       game.walk(dt,side+held('KeyD')-held('KeyA'),forward+held('KeyW')-held('KeyS'),sprint||keys.has('ShiftLeft'))
     } else reset()
+    locate(4,game.x,game.z,game.yaw,game.target.x,game.target.z)
     const point=scene.draw(dt,game.x!==x||game.z!==z,hooks.speaker(),busy,hooks.finale())
     const place=locations[game.task.place][2]
     const near=game.near

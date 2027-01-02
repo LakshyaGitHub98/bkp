@@ -15,7 +15,7 @@ export async function greyboxArena(canvas: HTMLCanvasElement, rocky = false) {
   ])
   const view = stage(canvas, 42, true)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-  view.scene.background = new T.Color(0xe8ad78)
+  view.scene.background = new T.Color(0xd6dce1)
   view.room(boardroom(rocky))
   for (const person of [arjun, khanna, neha, internA, internB]) view.actor(person)
   function halo(color: number) {
@@ -24,6 +24,7 @@ export async function greyboxArena(canvas: HTMLCanvasElement, rocky = false) {
     return mesh
   }
   const carpet = view.add(new T.BoxGeometry(7.8,.015,6.55),new T.MeshStandardMaterial({color:0x344958}))
+  view.surface.finish(carpet.material as T.MeshStandardMaterial,3,2)
   carpet.position.y = .004
   for (let i = -3; i <= 3; i++) {
     const seam = view.add(new T.BoxGeometry(.009,.002,6.55),new T.MeshBasicMaterial({color:0x476072}))

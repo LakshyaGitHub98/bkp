@@ -18,8 +18,8 @@ const staff: [Speaker,number,Place][] = [
 export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
   const [office,night,neha]=await Promise.all([loadPerson(0),loadLook('night'),loadPerson(2)])
   const view = stage(canvas,54,true)
-  view.scene.background = new Color(0xf6c592)
-  view.scene.fog = new Fog(0xf1c398,10,38)
+  view.scene.background = new Color(0xd6dce1)
+  view.scene.fog = new Fog(0xd6dce1,10,38)
   view.room(building())
   const terrace = boardroom(true)
   for (let i=0;i<terrace.vertices.length;i+=6) terrace.vertices[i+1]! += 15
@@ -137,8 +137,8 @@ export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
       view.camera.position.set(x-dx*.65+dz*.65,1.67,-z+dz*.65+dx*.65)
       view.camera.lookAt(tx,1.18,-tz)
     } else {
-      view.camera.position.set(x-3.5*dx,2.7,-z+3.5*dz)
-      view.camera.lookAt(x+dx*2,1,-z-dz*2)
+      view.camera.position.set(x-3.5*dx,1.94,-z+3.5*dz)
+      view.camera.lookAt(x+dx*2,.94,-z-dz*2)
     }
     view.draw()
     return point.set(target.x,2.08,-target.z).project(view.camera)
