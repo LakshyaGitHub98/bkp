@@ -1,0 +1,27 @@
+.at-title .sound {display:none}
+.morning {position:relative;overflow:hidden;height:100dvh;background:#163338;font-family:system-ui}
+.morning canvas,.morning header,.journey {position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.morning header {display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:7vw;background:linear-gradient(90deg,#051923ee,transparent 68%)}
+.morning small {color:#ffe2a5;font-size:12px;font-weight:800;letter-spacing:.19em}
+.morning h1 {margin:18px 0 36px;font:1000 clamp(42px,6vw,120px)/.87 system-ui;letter-spacing:-.075em;text-transform:uppercase;text-shadow:0 4px 15px #11262e88}
+.morning em {font-style:normal;font-size:1.47em;color:#ffb335}
+.morning button {background:#ffb335;color:#1b2021;border:0;border-radius:14px;font:800 18px system-ui;min-height:52px;padding:0 24px;box-shadow:0 4px #a9530d;touch-action:manipulation}
+.morning button:active {transform:translateY(2px)}
+.morning .play {display:flex;width:min(75vw,270px);justify-content:space-between;align-items:center;height:60px}
+.play:disabled {opacity:.5}
+.journey .objective {position:absolute;top:14px;left:14px;background:#071b24e8;border-left:4px solid #ffb335;padding:10px 14px;border-radius:8px;max-width:67%}
+.objective strong {display:block;font-size:16px}
+.journey .stick {position:absolute;bottom:70px;left:20px;width:110px;height:110px;display:grid;place-items:center;background:#0a2234a8;border:2px solid #ffffff8c;border-radius:50%;touch-action:none}
+.journey .stick i {display:block;width:46px;height:46px;border-radius:50%;background:#fff7df}
+.journey .advance {position:absolute;right:22px;bottom:94px;min-width:115px}
+.journey .active {background:#8ce7ce}
+.journey .skip {position:absolute;right:12px;top:77px;background:#12313c;color:white;box-shadow:none;min-height:44px}
+.journey output {position:absolute;left:50%;transform:translateX(-50%);bottom:32%;background:#061720dd;border-radius:6px;padding:6px 12px;text-align:center;font-weight:700;width:max-content;max-width:94%}
+.journey output:empty {display:none}
+.journey .mix-volume {position:absolute;bottom:12px;left:16px;width:96px}
+body:has(.journey) .sound {top:auto;bottom:8px}
+@media(max-width:700px){
+ .morning header {justify-content:flex-start;align-items:center;padding:8vh 0 7vh;background:linear-gradient(#07171dcc,transparent 40%,transparent 63%,#07171de6)}
+ .morning h1 {font-size:13vw;text-align:center}
+ .morning .play {margin-top:auto}
+}

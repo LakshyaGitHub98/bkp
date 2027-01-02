@@ -31,6 +31,7 @@ export const greyboxCopy = {
   assist: 'Slower warnings · less damage',
   keys: 'WASD move · Hold J for heavy · Tap L to parry · E twice to grab and throw',
   ready: 'Heavy ready · release Punch',
+  labWin: 'Khanna haar gaya.',
   win: 'Khanna haar gaya. Ab auditor ki baari.',
   lose: 'Khanna wins · Try a late parry, then punch.',
   unavailable: 'The 3D arena needs WebGL 2.',

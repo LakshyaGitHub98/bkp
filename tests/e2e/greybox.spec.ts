@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 async function openArena(page: Page) {
-  await page.goto('/')
+  await page.goto('/?legacy')
   await page.getByRole('button', { name: 'V2 Fight Lab' }).click()
   await expect(page.getByRole('heading', { name: 'V2 Fight Lab' })).toBeVisible()
   await expect(page.getByLabel('3D practice arena')).toBeVisible()

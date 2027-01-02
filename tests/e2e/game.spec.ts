@@ -10,7 +10,7 @@ async function chooseFight(page: Page) {
 test('touch can play the office story and choose Silent Exit', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true })
   try {
-    await page.goto('/')
+    await page.goto('/?legacy')
     await page.getByRole('button', { name: 'Start shift' }).tap()
     for (let line = 0; line < 3; line++) await page.getByRole('button', { name: 'Continue' }).tap()
     await page.getByRole('button', { name: 'Chup-chaap chale jao' }).tap()
@@ -34,7 +34,7 @@ test('keyboard can win with attacks, blocks and Blast', async ({ page }) => {
     }
   })
   await page.clock.install()
-  await page.goto('/')
+  await page.goto('/?legacy')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
@@ -72,15 +72,15 @@ test('keyboard can win with attacks, blocks and Blast', async ({ page }) => {
     await page.keyboard.up('k')
   }
   await expect(page.getByRole('heading', { name: 'New Boss' })).toBeVisible()
-  await expect(page.locator('body')).toHaveAttribute('data-wins','1')
-  await expect(page.locator('body')).toHaveAttribute('data-shot','played')
+  await expect(page.locator('body')).not.toHaveAttribute('data-wins')
+  await expect(page.locator('body')).not.toHaveAttribute('data-shot')
 })
 
 test('touch attacks work and a defeat can immediately rematch', async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true })
   try {
     await page.clock.install()
-    await page.goto('/')
+    await page.goto('/?legacy')
     await chooseFight(page)
     await page.getByRole('button', { name: /Attack/ }).tap()
     await expect(page.getByRole('progressbar', { name: 'Boss health' })).toHaveAttribute('value', '94')
@@ -95,7 +95,7 @@ test('touch attacks work and a defeat can immediately rematch', async ({ browser
 })
 
 test('office rush supports pointer movement, turning and exit', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?legacy')
   await page.getByRole('button', { name: /Office rush/ }).click()
   const stick = page.getByLabel('Move', { exact: true })
   await expect(stick).toBeVisible({ timeout: 15000 })
@@ -133,7 +133,7 @@ test('starts the announcer and office ambience after a gesture and mutes both', 
       return play.call(this)
     }
   })
-  await page.goto('/')
+  await page.goto('/?legacy')
   const body = page.locator('body')
   await page.getByRole('button', { name: 'Start shift' }).click()
   await expect(body).toHaveAttribute('data-ambience', 'playing')
@@ -144,7 +144,7 @@ test('starts the announcer and office ambience after a gesture and mutes both', 
 })
 
 test('talk to Meera, take the printer task and return to roaming', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/?legacy')
   await page.getByRole('button', { name: /Office rush/ }).click()
   await expect(page.locator('.marker')).toHaveText('9 m')
   await page.keyboard.down('a')

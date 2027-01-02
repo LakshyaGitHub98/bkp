@@ -25,6 +25,7 @@ function updateVolume() {
 
 export function setMuted(value: boolean) {
   muted = value
+  if(value) stopVoice()
   updateVolume()
 }
 
@@ -169,6 +170,7 @@ export function score(next?: Track) {
 }
 
 export function stopVoice() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel()
   if (!context) return
   voice.disconnect()
   music.gain.cancelScheduledValues(context.currentTime)
@@ -178,4 +180,15 @@ export function stopVoice() {
 export function stopSound() {
   stopVoice()
   score()
+}
+
+export function verdictVoice(text:string) {
+  if(muted || !volume || !('speechSynthesis' in window))return
+  try {
+    stopVoice()
+    const cue=new SpeechSynthesisUtterance(text)
+    cue.lang='en-IN'
+    cue.volume=volume
+    window.speechSynthesis.speak(cue)
+  } catch { /* The caption works even without an installed voice. */ }
 }

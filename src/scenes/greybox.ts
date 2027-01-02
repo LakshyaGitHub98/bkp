@@ -277,7 +277,7 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
       scene.draw(fight)
       if (fight.outcome) {
         warning.hidden = true
-        status.textContent = fight.outcome === 'win' ? rocky ? copy.rooftop : copy.win : copy.lose
+        status.textContent = fight.outcome === 'win' ? rocky ? copy.rooftop : match ? copy.win : copy.labWin : copy.lose
         const retry = document.createElement('button')
         retry.type = 'button'
         retry.textContent = match && (fight.outcome==='win' || !rocky) ? copy.continue : 'Retry'
@@ -287,7 +287,10 @@ export async function mountGreybox(root: HTMLElement, exit: () => void, losses =
           void mountGreybox(root, exit, fight.outcome === "lose" ? losses + 1 : 0, match)
         }
         panel.querySelector('.lab-input')!.replaceChildren(retry)
-        retry.focus()
+        if(match && !new URLSearchParams(location.search).has('legacy') && (fight.outcome==='win'||!rocky)){
+          retry.hidden=true
+          window.setTimeout(()=>{if(retry.isConnected)retry.click()},1550)
+        }else retry.focus()
         return
       }
     }

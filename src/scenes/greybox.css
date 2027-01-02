@@ -56,3 +56,4 @@ body:has(.fight-lab) .sound {top:auto;bottom:4px;min-height:34px}
   .lab-hud {grid-template-columns:1fr}
   .lab-keys {font-size:13px}
 }
+@media(pointer:coarse){.lab-keys {display:none}.lab-buttons button {min-height:52px}}

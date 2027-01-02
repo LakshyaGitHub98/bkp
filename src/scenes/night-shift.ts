@@ -9,6 +9,11 @@ import './sound.css'
 import './night-shift.css'
 
 export function nightShift(root: HTMLElement, home:()=>void) {
+  const live=!new URLSearchParams(location.search).has('legacy')
+  let narrating=false
+  const subtitle=document.createElement('output')
+  subtitle.className='subtitle'
+  subtitle.setAttribute('aria-live','polite')
   const game = new NightShift()
   const abort = new AbortController()
   const signal = abort.signal
@@ -20,6 +25,8 @@ export function nightShift(root: HTMLElement, home:()=>void) {
   shell.className = 'shift'
   shell.innerHTML = `<div class="world"></div><div class="topline"><button aria-label="Exit campaign">×</button><b></b></div>
     <aside class="quip" hidden></aside><section class="scene-panel"></section>`
+  shell.classList.toggle('live',live)
+  shell.append(subtitle)
   const world = shell.querySelector<HTMLElement>('.world')!
   const panel = shell.querySelector<HTMLElement>('.scene-panel')!
   const label = shell.querySelector('b')!
@@ -38,6 +45,7 @@ export function nightShift(root: HTMLElement, home:()=>void) {
   },{signal})
   let timeout = 0
   function react(event:keyof typeof reactions) {
+    if(live)return
     const line = game.director.react(event,performance.now())
     if (!line) return
     quip.textContent = line
@@ -62,6 +70,43 @@ export function nightShift(root: HTMLElement, home:()=>void) {
     panel.scrollTop=0
   }
   function say(lines:Line[],done:()=>void,skip?:()=>void) {
+    if(live){
+      panel.hidden=true
+      busy=false
+      narrating=true
+      const queue: Line[]=[]
+      for(const [who,raw] of lines){
+        let chunk=''
+        for(const word of game.director.caption(raw).split(/\s+/)){
+          if(chunk && (chunk.length+word.length>32 || (chunk.length>14 && /[.!?]$/.test(chunk)))){queue.push([who,chunk]);chunk=''}
+          chunk+=(chunk?' ':'')+word
+        }
+        if(chunk)queue.push([who,chunk])
+      }
+      const speak=()=>{
+        if(signal.aborted)return
+        stopVoice()
+        const line=queue.shift()
+        if(!line){
+          subtitle.textContent=''
+          narrating=false
+          speaker=''
+          done()
+          return
+        }
+        const [who,text]=line
+        speaker=who
+        subtitle.textContent=text
+        subtitle.setAttribute('aria-label',who+' · '+text)
+        const duration=Math.max(1450,text.length*75)
+        if(Object.hasOwn(cast,who))mumble(who as Speaker,text,text.includes('!'),duration/1000)
+        if(text.includes('[beep]'))sfx('beep')
+        if(who==='Phone')sfx('ui')
+        window.setTimeout(speak,duration)
+      }
+      speak()
+      return
+    }
     let index = 0
     function next() {
       stopVoice()
@@ -114,7 +159,7 @@ export function nightShift(root: HTMLElement, home:()=>void) {
     label.textContent = chapters[game.task.chapter]!
     score(game.task.chapter>=4 ? 'tension':'office')
   }
-  function begin() {
+  function begin(ready:()=>void=resume) {
     world.replaceChildren()
     panel.hidden=true
     busy=true
@@ -123,26 +168,26 @@ export function nightShift(root: HTMLElement, home:()=>void) {
     stopSound()
     score('office')
     void roam(world,game,signal,{
-      busy:()=>busy,speaker:()=>speaker,
+      busy:()=>busy,narrating:()=>narrating,speaker:()=>speaker,
       arrived:()=>{
-        if (busy) return
+        if (busy || narrating) return
         if (game.near) {
           react(game.task.challenge ? 'clue' : 'office')
           say(game.task.lines,challenge)
         } else if (game.coworker) say([staffChat[game.coworker]!],resume)
       },
-      journal:()=>show('Phone',game.journal.map(line=>game.director.caption(line)).join('\n\n') ||
+      journal:()=>!narrating && show('Phone',game.journal.map(line=>game.director.caption(line)).join('\n\n') ||
         chapters[game.task.chapter]!,[['Close',resume]]),
     }).then(dispose=>{
       if (signal.aborted) return dispose()
       removeOffice=dispose
-      resume()
-    }).catch(()=>show('Office unavailable','WebGL 2',[['Retry',begin],['Title',exit]]))
+      ready()
+    }).catch(()=>show('Office unavailable','WebGL 2',[['Retry',()=>begin(ready)],['Title',exit]]))
   }
   function complete() {
     const previous = game.task.chapter
     game.complete()
-    if (previous!==game.task.chapter) {
+    if (!live && previous!==game.task.chapter) {
       show(chapters[game.task.chapter]!,game.task.goal,[['Start chapter',resume]])
     } else resume()
   }
@@ -201,8 +246,9 @@ export function nightShift(root: HTMLElement, home:()=>void) {
         result:won=>{
           root.replaceChildren(shell)
           if (rocky) {game.complete();begin();return}
-          if (won) auditor()
-          else {losses++;ending('lose')}
+          const after=()=>{if(won)auditor();else {losses++;ending('lose')}}
+          if(live)begin(after)
+          else after()
         },
       })
     }).catch(()=>show('Arena unavailable','',[['Title',exit]]))
@@ -228,9 +274,12 @@ export function nightShift(root: HTMLElement, home:()=>void) {
     tick()
   }
   function ending(result:Verdict|'walk'|'lose') {
-    removeOffice?.()
-    removeOffice=undefined
-    world.replaceChildren()
+    if(!live){
+      removeOffice?.()
+      removeOffice=undefined
+      world.replaceChildren()
+    }
+    panel.replaceChildren()
     score('office')
     const victory=result!=='walk' && result!=='lose'
     label.textContent= victory?'Victory':result==='walk'?'Walk Away':'Defeat'
@@ -255,5 +304,6 @@ export function nightShift(root: HTMLElement, home:()=>void) {
       })
     })
   }
-  settings()
+  if(!live) settings()
+  else begin()
 }

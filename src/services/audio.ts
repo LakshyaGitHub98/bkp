@@ -4,8 +4,6 @@ const ambience = new Audio(import.meta.env.BASE_URL + 'assets/audio/typing.ogg')
 ambience.loop = true
 ambience.volume = .085
 let silentScene = false
-const victory = new Audio(import.meta.env.BASE_URL + 'assets/audio/last-shot.mp3')
-victory.preload = "none"
 let muted = false
 let foot = 0
 const playing = new Set<HTMLAudioElement>()
@@ -46,7 +44,7 @@ export function roomSilent(value:boolean) {
 const recording = new Map<string, HTMLAudioElement>()
 
 export function shotPlaying() {
-  return !muted && announcer === victory && !victory.ended && !victory.error
+  return false
 }
 
 export function prepareShot(withRecording = false) {
@@ -58,16 +56,11 @@ export function prepareShot(withRecording = false) {
       recording.set(key,clip)
     }
   }
-  victory.preload = 'auto'
-  victory.load()
 }
 
 export function winningShot() {
   roomSilent(true)
-  if (muted) return
-  victory.currentTime = 0
-  track(victory, .93)
-  announcer = victory
+  announce('you_win')
 }
 
 const clips: Record<string,string> = levels

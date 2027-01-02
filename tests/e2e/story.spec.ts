@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('the four-day story supports touch, desk calls, both puzzles and the replay choice',async({browser})=>{
   const page=await browser.newPage({viewport:{width:360,height:640},hasTouch:true})
   try{
-    await page.goto('/')
+    await page.goto('/?legacy')
     await page.getByRole('button',{name:/Play story/}).tap()
     const chapter=page.locator('.episode')
     const answers=page.locator('.answers button')

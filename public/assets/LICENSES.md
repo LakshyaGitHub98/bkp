@@ -53,3 +53,15 @@ The following files in `audio/` were taken directly from [Kenney Impact Sounds 1
 - `impactMetal_heavy_001.ogg` for laptops
 
 Other Kenney layers are from the office effects listed above. V2 character sounds, remaining effects and three original loops are generated locally with Web Audio.
+
+## Rescue opening and audio
+
+PG room, track, street, props and signs are original Three.js geometry and canvas lettering. The cast uses the Microsoft assets credited above. The selection result uses the device's speech synthesis service, with no redistributed voice sample. The alarm is synthesized in Web Audio.
+
+**Film clearance register**
+
+| File in audio/licensed/ | Film | Rights holder | Permission document | Allowed use |
+|---|---|---|---|---|
+| None approved | — | — | — | — |
+
+The historical last-shot.mp3 entry above does not document the rights holder and permission document required for current use. No runtime playback. The Pages build excludes it and the entire licensed directory until individual files have verified entries.

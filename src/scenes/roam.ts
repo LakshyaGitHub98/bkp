@@ -2,7 +2,7 @@ import { dialogue, locations, staffChat } from '../content/night-shift'
 import type { NightShift } from '../core/night-shift'
 import { tower } from './tower'
 
-type Hooks = {busy:()=>boolean; speaker:()=>string; arrived:()=>void; journal:()=>void}
+type Hooks = {narrating:()=>boolean; busy:()=>boolean; speaker:()=>string; arrived:()=>void; journal:()=>void}
 
 export async function roam(world:HTMLElement, game:NightShift, signal:AbortSignal, hooks:Hooks) {
   world.innerHTML=`<canvas aria-label="Synergix Tower"></canvas>
@@ -32,7 +32,7 @@ export async function roam(world:HTMLElement, game:NightShift, signal:AbortSigna
     knob.style.transform=''
   }
   function act() {
-    if (hooks.busy()) return
+    if (hooks.busy() || hooks.narrating()) return
     if (game.near) hooks.arrived()
     else game.guided=!game.guided
   }
@@ -77,6 +77,7 @@ export async function roam(world:HTMLElement, game:NightShift, signal:AbortSigna
     previous=now
     const busy=hooks.busy()
     world.classList.toggle('reading',busy)
+    world.classList.toggle('speaking',hooks.narrating())
     const {x,z}=game
     if (!busy) {
       game.yaw+=dt*2*(held('KeyE')-held('KeyQ'))

@@ -1,4 +1,4 @@
-import { Color, Fog, MeshBasicMaterial, RingGeometry, Vector3 } from 'three'
+import { BoxGeometry, Color, Fog, MeshBasicMaterial, RingGeometry, Vector3 } from 'three'
 import { locations, type Place } from '../content/night-shift'
 import type { Speaker } from '../content/sound'
 import type { NightShift } from '../core/night-shift'
@@ -29,9 +29,15 @@ export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
   const loading = new Set<Speaker>()
   const marker = view.add(new RingGeometry(.48,.55,36),new MeshBasicMaterial({color:0xffcd58}))
   marker.rotation.x = -Math.PI/2
+  const file=view.add(new BoxGeometry(.32,.05,.42),new MeshBasicMaterial({color:0xfcb543}))
+  let throwTime=0
   const point = new Vector3()
   function draw(dt:number, moving:boolean, speaking?:string, talking=false) {
     const {x,z,yaw,target,task} = game
+    const confrontation=task.place==='stage' && !!speaking
+    throwTime=confrontation?throwTime+dt:0
+    file.visible=confrontation && throwTime>1.15
+    const toss=Math.min(1,Math.max(0,(throwTime-1.15)/.58))
     const height = talking && game.near ? task.place==='terrace' ? 15 : task.place==='server' ? 30 : 0 : 0
     const roof = height>0
     const focus = task.place==='terrace' && task.chapter===5 ? 'Neha' : task.place==='stage' ? 'Khanna' : 'Rocky'
@@ -52,8 +58,9 @@ export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
         || (task.place==='cabin' && task.chapter===2 && name==='Rocky')
       const [nx,nz] = locations[visiting ? task.place : place]
       const distance = Math.hypot(nx-x,nz-z)
+      const approaching=confrontation && name==='Khanna'
       const person = team.get(name)
-      const visible = roof ? name===focus : distance<7 && (nx-x)*dx+(nz-z)*dz > -1.3
+      const visible = approaching || (confrontation && distance<8) || (roof ? name===focus : distance<7 && (nx-x)*dx+(nz-z)*dz > -1.3)
       if (!person) {
         if (visible && !loading.has(name)) {
           loading.add(name)
@@ -70,8 +77,17 @@ export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
       const offset = visiting && task.place==='stage' || task.place==='cabin' && task.chapter===2 && name==='Khanna' ? 1 : 0
       person.root.position.set(roof ? .82 : nx+offset,height,roof ? 0 : -nz)
       person.root.rotation.y = roof ? -Math.PI/2 : Math.atan2(x-nx-offset,nz-z)
+      if(approaching){
+        person.root.position.z-=Math.max(0,1.9-throwTime*1.7)
+        person.root.rotation.y=Math.atan2(x-person.root.position.x,-z-person.root.position.z)
+        file.position.lerpVectors(person.root.position,hero.root.position,toss*.83)
+        file.position.y=1.28*(1-toss)+2.6*toss*(1-toss)+.08
+        file.rotation.set(.2*(1-toss),toss*4,Math.PI*2*toss)
+      }else if(confrontation){
+        person.root.rotation.y=Math.atan2(target.x+1-nx,nz-target.z)
+      }
       const talkingNow = speaking===name
-      person.update(dt,talkingNow?'Talk':distance<2.5 && !talking?'Wave':'Idle',talkingNow)
+      person.update(dt,approaching?(throwTime<1.1?'Walk':'Argue'):talkingNow?'Talk':distance<2.5 && !talking?'Wave':'Idle',talkingNow)
       if (name==='Neha' && task.place==='pantry') {
         person.bend('LeftArm',-.35)
         person.bend('LeftForeArm',-1.3-.4*Math.sin(game.time*2))

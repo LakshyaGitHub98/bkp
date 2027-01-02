@@ -37,3 +37,14 @@ body:has(.shift) .sound {top:auto;bottom:5px;min-height:36px}
 @media (pointer:coarse) {.shift .hint {display:none}}
 @media (min-width:760px) {.shift .world>.feed {width:56vw;top:9%}.shift .go,.shift .run,.shift .chat {right:7%;min-width:165px}}
 @media(prefers-reduced-motion:no-preference){.shift .angry {animation:shout .105s linear 7}.shift .scene-panel p:not(.angry) {animation:raise-caption .2s ease-out}}
+.live .scene-panel {padding:8px;background:#061822bb;box-shadow:none;border:none;bottom:58px}
+.live .scene-panel::before {display:none}
+.live .scene-panel h2 {font-size:15px}
+.live .choices:has(button:nth-child(2):last-child) {grid-template-columns:1fr 1fr}
+.live .choices button {min-height:50px}
+.live .scene-panel p {font-size:15px}
+.live .subtitle {position:absolute;bottom:35%;left:50%;transform:translateX(-50%);color:white;background:#071721df;border-radius:7px;padding:7px 10px;pointer-events:none;font-size:clamp(14px,3.9vw,18px);width:max-content;max-width:98%;text-align:center}
+.subtitle:empty,.live .speaking :is(.go,.chat,.phone,.pin,.hint),.live .hint {display:none}
+.live .speaking .run {bottom:66px}
+.live .quest {max-width:69%}
+@media(max-width:740px){.live .chat {font-size:13px;padding:7px 9px}}

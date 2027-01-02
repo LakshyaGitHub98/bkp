@@ -122,7 +122,7 @@ function campaign() {
   roomSilent(true)
   startSound()
   sfx('ui')
-  card('03:12 AM','Opening…','',[])
+  if(new URLSearchParams(location.search).has('legacy')) card('03:12 AM','Opening…','',[])
   void import('./scenes/night-shift').then(({nightShift})=>nightShift(screen,home))
     .catch(()=>card('03:12 AM','Could not load','',[button('Retry',campaign)]))
 }
@@ -144,6 +144,15 @@ function practice() {
 }
 
 function home() {
+  if(!new URLSearchParams(location.search).has("legacy")){
+    roomSilent(true)
+    stopSound()
+    void import("./scenes/morning").then(({morning})=>morning(screen,campaign)).catch(()=>{
+      document.body.classList.remove("at-title")
+      card("WebGL 2","Room unavailable","",[button("Retry",home)])
+    })
+    return
+  }
   stopSound()
   quiet()
   roomSilent(true)

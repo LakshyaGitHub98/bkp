@@ -32,7 +32,7 @@ test('Family Mode follows the five chapters, both fights, auditor, credits and r
   const errors:string[]=[]
   page.on('pageerror',e=>errors.push(e.message))
   try {
-    await page.goto('/')
+    await page.goto('/?legacy')
     await tap('Play V2 · 3:12 AM')
     await tap('Family Mode · Play')
     await next(1)
@@ -89,7 +89,7 @@ test('Family Mode follows the five chapters, both fights, auditor, credits and r
 })
 
 test('18+ confirmation unlocks Kalesh dialogue and Kal defers the morning tasks',async({page})=>{
-  await page.goto('/')
+  await page.goto('/?legacy')
   const click=(name:string)=>page.getByRole('button',{name}).click()
   await click('Play V2')
   await click('Kalesh Mode')

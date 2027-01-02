@@ -1,4 +1,10 @@
 # Corporate Kalesh
+## Rescue opening
+
+The default route opens in Arjun’s PG. Press Play, then use WASD, arrows, the joystick or Walk. Run the SSB stretch or press Skip. The result is captioned and spoken when device speech is available. Walk to the tea stall and continue to the office. In the office use T to follow the objective or interact. Dialogue advances automatically while movement stays enabled. Family Mode is the default.
+
+The older menu remains accessible for regression testing at `?legacy`. The directions below for the older menu apply only there. The previous film victory clip is disabled. See [the sound inventory](docs/SOUND-INVENTORY.md).
+
 
 ## Play V2 · 3:12 AM
 
@@ -20,7 +26,7 @@ Append `?sound-test` to the game URL to open the hidden V2 audio screen. Tap a n
 
 Choose **Play story · Day 1** for [Project Garuda](docs/story.md), a four-day Hinglish office satire. Help Arjun investigate his own dismissal. Use the two Tuesday investigation routes to speak to the same four coworkers. The Friday letter, Neha’s logs and Golu’s recording change different rounds of the Thursday fight. Win with all three for Kalesh King.
 
-Replay voiced lines with ↻. Rocky and some narrative scenes use subtitles. The supplied final hit only plays when the boss reaches zero health. **Start shift** and **Skip to choice** are shorter arcade routes separate from the four-day story.
+Replay voiced lines with ↻. Rocky and some narrative scenes use subtitles. **Start shift** and **Skip to choice** are shorter arcade routes separate from the four-day story.
 
 Choose **Office rush · 3D** to navigate the office in WebGL. Collect five gold files in order, dodge rolling chairs and reach the boss. Use WASD or the joystick to move, Q/E or horizontal drag to turn, and Shift or Sprint to run. Each file gives a short speed boost. Press Escape or tap × to exit.
 

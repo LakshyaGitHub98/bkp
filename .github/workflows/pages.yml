@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [v2]
-    paths: ['.github/workflows/pages.yml']
+    paths: ['.github/workflows/pages.yml', 'src/**', 'public/**', 'index.html', 'package*.json']
 
 permissions:
   contents: read
@@ -35,8 +35,9 @@ jobs:
       - run: npm test
       - uses: actions/configure-pages@v5
       - run: npm run build -- --base=/bkp/
+      - run: mkdir published && rsync -a --exclude='assets/audio/last-shot.mp3' --exclude='assets/audio/licensed/' dist/ published/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: published
       - id: publish
         uses: actions/deploy-pages@v4
