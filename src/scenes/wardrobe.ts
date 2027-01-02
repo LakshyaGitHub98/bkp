@@ -1,3 +1,4 @@
+import { blockPrint } from './finishes'
 import * as T from 'three'
 const V = T.Vector3
 type Garment = T.SkinnedMesh<T.BufferGeometry, T.MeshStandardMaterial>
@@ -10,7 +11,7 @@ export const wardrobe = {
   sharma: ['daniel', 'Sharma ji', 'Pantry', 1.03, .90, 'tee', 0xf1d9ad, 0x87664a],
   khanna: ['james', 'Khanna', 'VP', 1.24, 1.045, 'orig'],
   rocky: ['leo', 'Rocky', 'Colleague', .94, 1.025, 'shirt', 0xf65b37, 0x273353],
-  neha: ['aisha', 'Neha', 'QA', 1.045, .995, 'tee', 0x10635e, 0x26446e],
+  neha: ['aisha', 'Neha', 'QA', 1.045, .995, 'tee', 0x164f54, 0x26446e],
   hr: ['hannah', 'Priya', 'HR', .965, 1.04, 'formal'],
   golu: ['carlos', 'Golu', 'Intern', 1.01, .915, 'tee', 0xfbb827, 0x273653],
   bhola: ['ethan', 'Bhola', 'Tapri', .93, .948, 'tee', 0xebe6ce, 0x3d685d],
@@ -78,7 +79,7 @@ export function dress(model: T.Object3D, look: Look, shorts?: Garment) {
   for (let [k, v] of Object.entries(parts)) v.visible = ['Body', 'Hair', 'Shoes', 'Skin_' + (rolled ? 'tee' : outfit), 'Outfit_' + outfit, 'Top_' + outfit, ...(orig || formal ? [] : ['Trousers'])].includes(k)
   const col = parts['Top_' + outfit]!
   if (!orig && !formal) {
-    paint(col, top, rolled ? 'if(x>.438)discard;' : '', look === 'office' ? .016 : .014)
+    paint(col, top, rolled ? 'if(x>.438)discard;' : look==='neha' ? blockPrint : '', look === 'office' ? .016 : .014)
     paint(parts.Trousers!, trouser, look === 'neha' ? 'if(y>.685)discard;' : look === 'pg' ? 'if(x>.149 && y<.92) diffuseColor.rgb+=vec3(.08);' : '')
   }
 
@@ -241,7 +242,12 @@ export function dress(model: T.Object3D, look: Look, shorts?: Garment) {
       cloth.setXYZ(i,x*pleat,cloth.getY(i),z*pleat)
     }
     skirt.computeVertexNormals()
-    place(P, skirt, 0x14645c, 0, .889, .004)
+    const printed=new T.MeshStandardMaterial({color:0x194e50,roughness:.98})
+    printed.onBeforeCompile=s=>{
+      s.vertexShader='varying vec3 rest;\n'+s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nrest=position;')
+      s.fragmentShader='varying vec3 rest;\n'+s.fragmentShader.replace('#include <map_fragment>',blockPrint)
+    }
+    place(P,skirt,printed,0,.889,.004)
     const hem = new T.CylinderGeometry(.216, .221, .022, 48); hem.scale(1, 1, .88)
     place(P, hem, 0xab915e, 0, .663, .004)
     for (let k = 0; k < 5; k++)orb(B, 0xf3b849, 0, 1.32 - k * .049, .154, .006, .006, .006)

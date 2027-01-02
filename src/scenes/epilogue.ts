@@ -24,12 +24,14 @@ export function epilogue(view: ReturnType<typeof stage>) {
       }).catch(() => { /* Keep the office available on a failed asset request. */ })
     }
     function add(x: number, y: number, z: number, w: number, h: number, d: number, color: number) {
-      const obj = view.add(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color }))
+      const material=new T.MeshStandardMaterial({color})
+      if(d>5)view.surface.finish(material,3,2)
+      const obj = view.add(new T.BoxGeometry(w, h, d), material)
       obj.position.set(x, y + 50, z)
       path.add(obj)
     }
     add(0, -.09, 0, 52, .16, 80, 0x778850)
-    add(0, 0, 0, 4, .04, 80, 0x9b5030)
+    add(0, 0, 0, 4, .04, 80, 0xa97259)
     for (const side of [-1, 1]) {
       add(side * 1.83, .026, 0, .07, .01, 80, 0xffe3a9)
       for (let j = -3; j < 9; j++) {

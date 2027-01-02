@@ -1,3 +1,4 @@
+import { cartPaint } from './finishes'
 import { commute } from './commute'
 import { hoodieLoan } from './hoodie'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -100,7 +101,7 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   box(room,-2.08,1.98,-6,2.06,1.88,.14,0xfaffff)
   for(let i=0;i<10;i++){
     const h=.18+(i*7%5)*.1
-    box(room,-2.95+i*.19,1.09+h/2,-5.89,.18,h,.04,0x85919a)
+    box(room,-2.95+i*.19,1.09+h/2,-5.89,.18,h,.04,0x9ba4a5)
   }
   for(let i=0;i<5;i++)box(room,-3+i*.46,1.97,-5.8,.035,1.9,.06,wood)
   for(const y of [1.04,1.98,2.92])box(room,-2.08,y,-5.75,2.18,.07,.14,wood)
@@ -108,15 +109,26 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   box(room,-2.1,.27,-2.92,1.63,.54,3.45,wood)
   box(room,-2.1,.62,-2.92,1.65,.22,3.4,cream)
   box(room,-2.1,.78,-4.13,1.23,.18,.63,0xffeee1)
-  box(room,-2.08,.77,-2.39,1.72,.13,2.33,0x175467)
-  for(let i=0;i<4;i++)box(room,-2.08,.84,-3.4+i*.12,1.72,.02,.05,0x63aeaf)
+  box(room,-2.08,.77,-2.39,1.72,.13,2.33,0x485968)
+  for(let i=0;i<4;i++)box(room,-2.08,.84,-3.4+i*.12,1.72,.02,.05,0x919c9c)
   box(room,2.25,.83,-3.45,2.1,.13,1.04,wood)
   for(const x of [1.35,3.15])box(room,x,.4,-3.45,.13,.84,.86,wood)
   for(let i=0;i<5;i++)box(room,2.84,.94+i*.085,-3.4,.56,.08,.48,[gold,teal,cream][i%3]!).rotation.y=i*.13
   box(room,1.68,1.09,-3.23,.68,.4,.35,0x142026)
   const clock=sign(room,1.68,1.09,-3.04,.61,.27,copy.alarm,'#201c20','#ff6144')
   for(let i=0;i<3;i++)box(room,1.94+i*.36,2.12,-6,.28,.45,.1,cream).rotation.z=.11*i
-  box(room,2.25,2.24,-6.08,1.62,1.08,.07,0x945234)
+  box(room,2.25,2.24,-6.08,1.62,1.08,.07,0x936c52)
+  view.contact(room,-2.1,.012,-2.92,3.6,5.8,.84)
+  view.contact(room,2.2,.012,-3.45,3.8,2.7,.69)
+  // Phone, charger, stationery and a notebook beside the alarm.
+  box(room,2.23,.914,-3.2,.17,.025,.31,0x292b2f).rotation.y=.21
+  box(room,2.23,.929,-3.2,.15,.006,.274,0x3e454a).rotation.y=.21
+  const wire=new T.CatmullRomCurve3([new T.Vector3(2.2,.912,-3.36),new T.Vector3(2.1,.91,-3.63),new T.Vector3(2.47,.91,-3.91),new T.Vector3(2.43,.38,-4.12)])
+  room.add(view.add(new T.TubeGeometry(wire,28,.008,6),new T.MeshStandardMaterial({color:0xebe8e3})))
+  for(let i=0;i<3;i++){
+    box(room,1.94+i*.36,2.31,-5.93,.025,.026,.029,0x7d342e)
+    for(let j=0;j<6;j++)box(room,1.93+i*.36,2.23-j*.043,-5.935,.19-j*.013,.009,.01,0x898680)
+  }
   const fan=new T.Group()
   room.add(fan)
   fan.position.set(0,3.09,-3.13)
@@ -138,6 +150,13 @@ export async function morning(root:HTMLElement, enter:()=>void) {
       view.tree(field,side*(6+i%3),0,4-i*4,5+i%4)
     }
   }
+  for(const s of [-1,1]){
+    box(field,s*16,.87,-6,.22,1.76,49,0xb4aa97)
+    for(const end of [-28,12]){
+      for(let n=0;n<5;n++)view.tree(field,s*(n*4+1.5),0,end+n%2,5+Math.cos(n*3+s))
+      box(field,s*8,.6,end,16,1.2,.23,0xb4aa97)
+    }
+  }
   sign(field,0,3.2,-14,6,1,copy.finish,'#234535','#fff4cd')
   street.scale.x=-1
   const traffic=commute(view,street)
@@ -145,7 +164,7 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   carried.chair.visible=false
   carried.hoodie.visible=false
   box(street,-5.91,-.14,-10,4.65,.26,46,0x79775c)
-  box(street,14,-.23,-10,4,.18,46,0x827f77)
+  box(street,22,-.23,-10,20,.18,46,0x827f77)
   // The walking strip runs alongside the elevated metro.
   box(street,0,-.1,-9,7.2,.2,46,0xfdfcfb)
   box(street,8,-.24,-9,9,.2,46,0x88898b)
@@ -161,29 +180,54 @@ export async function morning(root:HTMLElement, enter:()=>void) {
     box(street,9,3.6,z,1.3,7.4,1.6,0xc2bdb6)
     box(street,9,6.4,z,3.8,1.4,1.9,0xbfbdb5)
     box(street,-12,5,z,10,12+i%3*3,7.95,0xeef6ff)
-    box(street,20,7,z,10,16+i%3*4,7.95,0xeef6ff)
+    box(street,33,4,z,10,10+i%3*4,7.95,0xeef6ff)
     view.tree(street,-4.9,0,z,7+i%3)
-    if(i%2===0)view.tree(street,3.39,0,z-2,6+i*.45)
+    if(i%2===0)view.tree(street,13,-.13,z-2,7+i*.6)
   }
+  // Keep the road open under the viaduct, with an actual horizon past the gate.
+  for(let i=0;i<7;i++){
+    const h=10+6*Math.sin(i*4.8)
+    box(street,4+i*4,h/2,-31-i%3*2,4.2,h,4,0xeef6ff)
+    view.tree(street,4+i*3,-.14,-23-i%2,5+i%3)
+  }
+  box(street,7.6,-.04,-21,9,.2,.28,0xbdb4aa)
   for(const y of [7.5,8.68])box(street,9,y,-11,5,1,55,0xd0cfca)
   box(street,9,8.03,-11,4.8,.28,55,0x777774)
-  box(street,-2.2,.51,-7,2.28,1.02,1.1,wood)
+  const paint=cartPaint()
+  textures.push(paint)
+  const cart=view.add(new T.BoxGeometry(2.28,.82,1.1),new T.MeshStandardMaterial({
+    map:paint,roughness:.72,metalness:.09,bumpMap:paint,bumpScale:.002,
+  }))
+  street.add(cart)
+  cart.position.set(-2.2,.604,-7)
+  cart.castShadow=cart.receiveShadow=true
+  view.contact(street,-2.2,.008,-7,4.8,3.2,.93)
+  view.contact(street,-2.2,.009,-7,3.3,2.1,.96)
   box(street,-2.2,1.04,-7,2.48,.062,1.24,0x89867e)
   for(const x of [-3.31,-1.09])box(street,x,1.26,-7,.055,2.73,.055,wood)
   const tarp=new T.PlaneGeometry(2.95,2.98,48,16)
   const cloth=tarp.attributes.position!
   for(let i=0;i<cloth.count;i++){
     const u=cloth.getX(i),v=cloth.getY(i)
-    const sag=.15*u*u+.036*Math.sin(u*24+v)+.021*Math.sin(u*16-2*v)
+    const sag=.095*u*u+.028*Math.sin(u*11+v)+.012*Math.sin(u*19-2*v)-.07*u
     cloth.setXYZ(i,u,v,sag-.22*Math.max(0,Math.abs(v)-1.19)*3)
   }
   tarp.computeVertexNormals()
-  const cover=view.add(tarp,new T.MeshStandardMaterial({side:T.DoubleSide,color:0x344b65,roughness:.63}))
+  const cover=view.add(tarp,new T.MeshStandardMaterial({side:T.DoubleSide,color:0x22618a,roughness:.67,bumpMap:view.surface.map("tile3"),bumpScale:.009}))
   cover.rotation.x=-Math.PI/2
   cover.position.set(-2.2,2.52,-7.4)
   cover.castShadow=true
   street.add(cover)
-  sign(street,-2.2,.69,-6.385,1.84,.4,copy.sign,'#b79c68','#472c20')
+  sign(street,-2.83,.81,-6.438,.44,.14,copy.sign,'#d5c6aa','#54372b').rotation.z=.046
+  for(const side of [-1,1]){
+    const pole=-2.2+side*1.11
+    for(let j=0;j<4;j++){
+      const knot=view.add(new T.TorusGeometry(.049,.009,6,12),new T.MeshStandardMaterial({color:0xa09274}))
+      street.add(knot)
+      knot.position.set(pole,2.46+j*.019,-7)
+      knot.rotation.x=1.57+side*j*.02
+    }
+  }
   function vessel(x:number,y:number,z:number,r:number,h:number,color:number){
     const cup=view.add(new T.CylinderGeometry(r,r*.84,h,20),new T.MeshStandardMaterial({color}))
     cup.position.set(x,y,z)
@@ -191,15 +235,17 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   }
   for(let i=0;i<6;i++)vessel(-1.3-i*.16,1.136,-6.55,.055,.13,0xf4e8d8)
   for(let i=0;i<3;i++)vessel(-1.38,1.24,-6.84-i*.27,.115,.34,0x94897c)
-  vessel(-2.7,1.29,-6.76,.265,.44,0x626361)
-  vessel(-2.7,1.52,-6.76,.284,.039,0xcfcfce)
+  vessel(-2.7,1.187,-6.76,.191,.234,0x242629)
+  vessel(-2.7,1.41,-6.76,.208,.222,0x6e6558)
+  vessel(-2.7,1.336,-6.76,.211,.052,0x332e28)
+  vessel(-2.7,1.52,-6.76,.217,.018,0xcfcfce)
   vessel(-3.1,.2,-6.11,.175,.4,0xd9d6c5)
   const steam=Array.from({length:5},()=>{
     const puff=view.add(new T.SphereGeometry(1,8,6),new T.MeshBasicMaterial({transparent:true,opacity:.16,depthWrite:false}))
     street.add(puff)
     return puff
   })
-  box(street,0,9,-19.5,15,18,.9,0xeef6ff)
+  box(street,-2,7,-19.5,12,14,.9,0xeef6ff)
   box(street,0,3.24,-18.8,7,.25,2.55,0x505656)
   for(const x of [-2.94,2.94])box(street,x,1.6,-17.8,.18,3.2,.18,0x41474b)
   box(street,0,1.48,-18.54,3,2.96,.16,0x0b1c28)
@@ -345,9 +391,9 @@ export async function morning(root:HTMLElement, enter:()=>void) {
       hero.root.position.set(x,track ? .04 : 0,-travel)
       hero.update(step,moving?track?'Run':'Walk':'Idle')
       advance.classList.toggle('active',guided)
-      const distance=indoor?3.16:3.45
-      view.camera.position.set(x*.82+(phase>=2?(canvas.clientWidth>740?.88:.27):0),indoor?1.78:1.58,-travel+distance)
-      view.camera.lookAt(x*.8+(phase===2 ? .94 : phase===3 && travel<7 ? .48 : 0),1.15,-travel-1.8)
+      const distance=indoor?3.16:track?3.45:canvas.clientWidth>740?2.19:3.21
+      view.camera.position.set(x*.82+(phase>=2?(canvas.clientWidth>740?.59:.24):0),indoor?1.78:1.58,-travel+distance)
+      view.camera.lookAt(x*.8+(phase===2 ? .82 : phase===3 && travel<7 ? .66 : 0),1.15,-travel-1.8)
       if(track&&verdict){
         view.camera.position.set(x+.34,1.44,-travel-2.3)
         view.camera.lookAt(x,1.29,-travel)

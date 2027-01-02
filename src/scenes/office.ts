@@ -7,10 +7,10 @@ export function building() {
   const box = mesh.box.bind(mesh)
   for (let i = -6; i < 6; i++)
     for (let j = -2; j < 25; j++) {
-      box(i * 2 + 1, -0.06, j * 2 + 1, 2, 0.12, 2, (i + j) % 2 ? 0x516065 : 0x526368)
+      box(i * 2 + 1, -0.06, j * 2 + 1, 2, 0.12, 2, (i + j) % 2 ? 0x747575 : 0x767777)
     }
   for (const side of [-1, 1]) {
-    box(side * 5, 0.006, 23, 0.12, 0.01, 54, 0xcca470)
+    box(side * 5, 0.006, 23, 0.12, 0.01, 54, 0x777a7b)
     box(side * 12, 0.43, 23, 0.24, 0.86, 54, 0x274057)
     for (let j = -4; j < 51; j += 3) box(side * 12, 3, j, 0.22, 6, 0.16, 0x233849)
     for (let j = -16; j < 64; j += 5) {
@@ -19,39 +19,64 @@ export function building() {
       for (let k = 1; k < h; k += 1.3) box(side * 19.47, k - 7, j, 0.1, 0.55, 4.4, 0x98afbd)
     }
   }
-  box(0, 6, 23, 24, 0.25, 54, 0xced1cf)
-  for (let j = -3; j < 50; j += 4) {
-    box(0, 5.74, j, 24, 0.32, 0.22, 0x485259)
-    for (const x of [-8, 0, 8]) box(x, 5.53, j, 4, 0.12, 0.54, 0xffffff)
-  }
-  for (const { x, z } of desks) {
-    box(x, 0.014, z, 4.15, 0.02, 1.77, 0x52616d)
-    for (const side of [-1, 1]) {
-      box(x + side * 1.67, 0.47, z, 0.16, 0.94, 1.26, 0x253549)
-      box(x + side * 0.84, 1.23, z, 0.14, 0.54, 0.14, 0x273945)
-      box(x + side * 0.84, 1.58, z, 1.21, 0.76, 0.12, 0x1a2836)
-      box(x + side * 0.84, 1.58, z - 0.07, 1.11, 0.65, 0.04, 0x334758)
-      for (let line = 0; line < 4; line++)
-        box(
-          x + side * 0.84 - 0.16,
-          1.76 - line * 0.115,
-          z - 0.1,
-          0.48 + line * 0.08,
-          0.038,
-          0.02,
-          line === 1 ? 0xffc556 : 0xaabdc2,
-        )
-      box(x + side * 0.84, 1.05, z - 0.46, 0.84, 0.045, 0.27, 0x324552)
+  // Suspended acoustic ceiling, window blinds and recessed office lights.
+  box(0,3.62,23,24,.12,54,0xffffff)
+  for(let i=-9;i<=9;i++)box(i*1.2,3.55,23,.017,.02,54,0xa8aba8)
+  for(let i=0;i<45;i++){
+    const z=-3.4+i*1.2
+    box(0,3.55,z,24,.02,.017,0xa8aba8)
+    if(i%3===1)for(const x of [-9,-4.2,.6,5.4,10.2]){
+      box(x,3.53,z+.6,.63,.05,1.18,0xa0a3a2)
+      box(x,3.49,z+.6,.56,.04,1.11,0xffffff)
     }
-    box(x, 0.95, z, 3.92, 0.15, 1.45, 0xe49b5d)
-    box(x, 0.73, z, 3.85, 0.24, 1.32, 0x975337)
-    box(x, 1.19, z - 0.24, 0.24, 0.33, 0.24, 0xf25b29)
-    box(x, 1.36, z - 0.24, 0.19, 0.015, 0.19, 0x512d21)
+  }
+  for(const s of [-1,1])for(let i=0;i<26;i++)
+    box(s*11.83,.96+i*.1,23,.1,.036,54,0xc1c6c8,0,.08)
+  for (const [row,{x,z}] of desks.entries()) {
+    const graphite=0x303235, trim=0xaeb1b1
+    const felt=[0x85888c,0x767c80,0x888686][row%3]!
+    box(x,.764,z,3.92,.046,1.45,0xc5bcb0)
+    box(x,.49,z+.48,3.85,.45,.058,0x797573)
+    box(x,1.12,z+.64,3.91,.7,.075,felt)
+    box(x,1.48,z+.64,3.94,.025,.087,trim)
+    for(const s of [-1,1]){
+      const seat=x+s*.93
+      box(x+s*1.89,.39,z,.08,.74,1.35,0x707478)
+      box(x+s*1.93,1.12,z,.055,.7,1.32,felt)
+      box(x+s*1.93,1.48,z,.066,.025,1.35,trim)
+      box(seat,.802,z+.17,.34,.026,.23,graphite)
+      box(seat,.91,z+.19,.061,.23,.06,graphite)
+      const yaw=(row%4-1.5)*.088*s
+      box(seat,1.135,z+.14,.67,.409,.046,0x181b1f,yaw)
+      box(seat,1.14,z+.107,.632,.36,.018,row%3?0x54606a:0xc3cbd1,yaw)
+      for(let k=0;k<6;k++){
+        const offset=-.14+(k%3)*.035
+        box(seat+offset,1.27-k*.038,z+.09-offset*Math.sin(yaw),.25+.07*(k%3),.009,.005,row%3?0xb5c3cc:0x73899d,yaw)
+      }
+      box(seat,.806,z-.335,.453,.025,.164,graphite,yaw)
+      mesh.oval(seat+.35,.804,z-.33,.04,.023,.062,graphite)
+      if((row+s)%3!==0){
+        box(seat-.48,.802,z-.29,.217,.028,.3,0xe3dfda,.21*s)
+        box(seat-.48,.819,z-.29,.218,.008,.302,row%2?0x4f6067:0x967a60,.21*s)
+        box(seat-.41,1.27,z+.589,.105,.102,.013,0xffe998,.05)
+      }
+      // A tucked chair leaves the walking lane clear.
+      box(seat,.47,z-.767,.52,.079,.46,graphite)
+      box(seat,.239,z-.767,.063,.424,.063,0x64676a)
+      box(seat,.773,z-.994,.484,.532,.073,0x414548,0,.09)
+      for(const a of [-1,1]){
+        box(seat+.25*a,.636,z-.759,.03,.23,.035,graphite)
+        box(seat+.25*a,.731,z-.759,.054,.04,.278,graphite)
+        box(seat,.09,z-.767,.59,.04,.046,graphite,a*.68)
+      }
+    }
+    box(x,1.096,z,.049,.61,1.28,felt)
+    box(x,1.41,z,.059,.023,1.3,trim)
   }
   for (const side of [-1, 1])
     for (let z = 2; z < 48; z += 8) {
       const x = side * 11.65
-      box(x, 0.42, z, 0.63, 0.84, 0.63, 0xcb6133)
+      box(x, 0.42, z, 0.63, 0.84, 0.63, 0x876855)
       for (let i = 0; i < 7; i++)
         box(
           x + 0.25 * Math.cos(i * 2),
@@ -60,17 +85,11 @@ export function building() {
           0.28,
           1.2,
           0.23,
-          i % 2 ? 0x178065 : 0x55aa59,
+          i % 2 ? 0x415b36 : 0x637548,
           i * 2,
           0.54,
         )
     }
-  for (const { x, z } of files) {
-    for (const side of [-1, 1]) {
-      box(x + side * 0.24, 0.038, z - 3, 0.12, 0.025, 0.68, 0xffdb65, -side * 0.79)
-      box(x + side * 0.24, 0.038, z - 3.6, 0.12, 0.025, 0.68, 0xffdb65, -side * 0.79)
-    }
-  }
   box(0, 2.75, 49.5, 24, 5.5, 0.25, 0x183143)
   for (let x = -11; x <= 11; x++) box(x, 2.75, 49.3, 0.08, 5.5, 0.2, 0x956339)
   box(0, 1, 48, 5, 2, 0.35, 0x9e5538)
@@ -78,14 +97,14 @@ export function building() {
   for (const x of [-2, 2]) box(x, 2.7, 48, 0.2, 5.4, 0.2, 0xffcb41)
   // Colour-coded neighbourhoods, each with a distinct break area.
   for (const [index, { x, z }] of counters.entries()) {
-    const accent = [0x12aaa9, 0xff794e, 0x755cbe, 0xebb637][index]!
+    const accent = [0x6c827d, 0x967465, 0x6b687c, 0x988762][index]!
     for (const side of [-1, 1]) {
       box(8 * side, 4.6, z, 8, .5, .3, accent)
       box(11.8 * side, 2.3, z, .35, 4.6, .4, accent)
       box(8 * side, .02, z, 6, .03, 1.6, accent)
     }
     box(x, .58, z, 2.8, 1.15, .9, 0x26394d)
-    box(x, 1.2, z, 3, .1, 1, 0xffcd92)
+    box(x, 1.2, z, 3, .1, 1, 0xc4bbb0)
     box(x, 1.65, z, 1.05, .85, .66, accent)
     box(x, 1.63, z - .36, .81, .58, .06, 0x172430)
     box(x, 1.45, z - .48, .22, .26, .2, 0xfff8d8)

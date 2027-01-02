@@ -77,10 +77,19 @@ export function stage(canvas: HTMLCanvasElement, fov: number, adaptive = false) 
     replace(source)
     return replace
   }
+  function contact(parent:T.Object3D,x:number,y:number,z:number,w:number,d:number,opacity=.6){
+    const patch=add(new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({
+      map:soft,transparent:true,opacity,depthWrite:false,
+    }))
+    patch.position.set(x,y,z)
+    patch.rotation.x=-Math.PI/2
+    parent.add(patch)
+    return patch
+  }
   function actor(person: Person) {
     person.root.traverse(node=>{if(node instanceof T.Mesh)node.castShadow=true})
     scene.add(person.root)
-    const shade = add(new T.PlaneGeometry(1.48, 1.1), new T.MeshBasicMaterial({
+    const shade = add(new T.PlaneGeometry(1.18, 1.04), new T.MeshBasicMaterial({
       map: soft, transparent: true, opacity: .82, depthWrite: false,
     }))
     shade.rotation.x = -Math.PI / 2
@@ -135,5 +144,5 @@ export function stage(canvas: HTMLCanvasElement, fov: number, adaptive = false) 
     shade.rotation.x = -Math.PI/2
     parent.add(shade)
   }
-  return { scene, camera, add, actor, room, draw, destroy, tree, surface, dayShadow }
+  return { scene, camera, add, actor, room, draw, destroy, tree, surface, contact, dayShadow }
 }

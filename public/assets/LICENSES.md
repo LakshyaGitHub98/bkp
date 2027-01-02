@@ -90,3 +90,5 @@ The historical last-shot.mp3 entry above does not document the rights holder and
 ## Daylight environment
 
 The files in `daylight/` were generated for Corporate Kalesh with OpenAI ImageGen. The four WebP tiles contain office glass (0), paving (1), oak (2) and plaster (3). The neem tree uses a separate alpha cutout. The street geometry, map and controls are project code. No third-party game screenshots or textures are bundled.
+
+The tea cart paint, block print, rickshaw, office furnishings, field boundary and contact shading are original procedural materials and geometry. The reference images are not packaged as backgrounds.

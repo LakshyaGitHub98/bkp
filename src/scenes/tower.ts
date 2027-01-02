@@ -1,3 +1,4 @@
+import { desks } from '../core/rush'
 import { BoxGeometry, Color, Fog, MeshBasicMaterial, RingGeometry, Vector3 } from 'three'
 import { locations, type Place } from '../content/night-shift'
 import type { Speaker } from '../content/sound'
@@ -19,8 +20,9 @@ export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
   const [office,night,neha]=await Promise.all([loadPerson(0),loadLook('night'),loadPerson(2)])
   const view = stage(canvas,54,true)
   view.scene.background = new Color(0xd6dce1)
-  view.scene.fog = new Fog(0xd6dce1,10,38)
+  view.scene.fog = new Fog(0xe1e4e6,14,53)
   view.room(building())
+  for(const {x,z} of desks)view.contact(view.scene,x,.031,-z,6.3,4.4,.85)
   const terrace = boardroom(true)
   for (let i=0;i<terrace.vertices.length;i+=6) terrace.vertices[i+1]! += 15
   view.room(terrace)
@@ -121,7 +123,7 @@ export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
     const active=(name:Speaker)=>team.get(name)?.root.visible ? team.get(name) : undefined
     props(task.place==='pantry'?active('Neha'):undefined,task.chapter===2 || task.chapter===3 ? active('Rocky'):undefined)
     const giving=loan.update(dt,hero,neha,game.index===0 && speaking==='Neha' && game.near)
-    view.camera.near = roof ? .1 : 2.2
+    view.camera.near = roof ? .1 : 2.02
     if(giving && game.distance<4){
       marker.visible=false
       const mid=(x+2.25)/2
@@ -137,8 +139,8 @@ export async function tower(canvas: HTMLCanvasElement, game: NightShift) {
       view.camera.position.set(x-dx*.65+dz*.65,1.67,-z+dz*.65+dx*.65)
       view.camera.lookAt(tx,1.18,-tz)
     } else {
-      view.camera.position.set(x-3.5*dx,1.94,-z+3.5*dz)
-      view.camera.lookAt(x+dx*2,.94,-z-dz*2)
+      view.camera.position.set(x-3.06*dx,1.69,-z+3.06*dz)
+      view.camera.lookAt(x+dx*2,1.11,-z-dz*2)
     }
     view.draw()
     return point.set(target.x,2.08,-target.z).project(view.camera)
