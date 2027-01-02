@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { morning as copy } from '../content/morning'
 import { sfx, startSound, stopVoice, verdictVoice, volumeControl } from '../services/game-sound'
-import { loadPerson } from './cast'
+import { loadLook } from './cast'
 import { stage } from './stage'
 import './morning.css'
 
@@ -17,7 +17,8 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   root.replaceChildren(page)
   document.body.classList.add('at-title')
   const canvas=page.querySelector('canvas')!
-  const hero=await loadPerson(0)
+  const [pg,ssb,office]=await Promise.all([loadLook('pg'),loadLook('ssb'),loadLook('office')])
+  let hero=pg
   const view=stage(canvas,52,true)
   const journey=page.querySelector<HTMLElement>('.journey')!
   const play=page.querySelector<HTMLButtonElement>('.play')!
@@ -27,7 +28,7 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   const stick=page.querySelector<HTMLElement>('.stick')!
   const knob=stick.querySelector('i')!
   journey.append(volumeControl())
-  view.actor(hero)
+  for(const actor of [pg,ssb,office]){view.actor(actor);actor.root.visible=actor===pg}
   const room=new T.Group(), field=new T.Group(), street=new T.Group()
   const sets=[room,field,street]
   view.scene.add(...sets)
@@ -146,7 +147,7 @@ export async function morning(root:HTMLElement, enter:()=>void) {
   sign(street,0,3.48,-18.22,5,.85,copy.gate,'#0c2134','#ffdb96')
   let vendor:typeof hero|undefined
   let closed=false
-  void loadPerson(4).then(person=>{
+  void loadLook('bhola').then(person=>{
     if(closed)return
     vendor=person
     view.actor(person)
@@ -184,6 +185,10 @@ export async function morning(root:HTMLElement, enter:()=>void) {
     if(next!==3){x=0; travel=0}
     if(next===1)guided=false
     const scene=Math.min(2,next)
+    hero.root.visible=false
+    hero=[pg,ssb,office][scene]!
+    hero.root.visible=true
+    canvas.dataset.look=hero.look
     sets.forEach((set,i)=>set.visible=i===scene)
     const sky=next===0?0x31535b:next===1?0x97ccdc:0xffce94
     view.scene.background=new T.Color(sky)
@@ -279,6 +284,10 @@ export async function morning(root:HTMLElement, enter:()=>void) {
       const distance=indoor?2.75:3.45
       view.camera.position.set(x*.82,indoor?1.92:2.2,-travel+distance)
       view.camera.lookAt(x*.8-(phase===2 ? .48 : 0),1.15,-travel-1.8)
+      if(track&&verdict){
+        view.camera.position.set(x+.34,1.44,-travel-2.3)
+        view.camera.lookAt(x,1.29,-travel)
+      }
       if(phase>=2){
         vendor?.update(step,phase===3&&elapsed<2?'Talk':'Idle',phase===3&&elapsed<2)
         steam.forEach((p,i)=>{

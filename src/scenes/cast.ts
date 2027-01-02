@@ -2,18 +2,35 @@ import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
-const files = ['arjun_smart', 'james_formal', 'aisha_formal', 'leo_smart', 'kenji_formal', 'priya_casual']
-const loader = new GLTFLoader()
-const sources = new Map<number, ReturnType<GLTFLoader['loadAsync']>>()
+import { dress, wardrobe, type Look } from './wardrobe'
 
-export function loadPerson(id: number) {
-  let source = sources.get(id)
-  if (!source) {
-    source = loader.loadAsync(import.meta.env.BASE_URL + 'assets/cast/' + files[id] + '.glb')
-    sources.set(id, source)
-    source.catch(() => sources.delete(id))
-  }
-  return source.then(({ scene, animations }) => new Person(clone(scene), animations))
+const files:Record<string,string>={
+aisha:'aisha_formal',andre:'andre_casual',arjun:'arjun_smart',carlos:'carlos_casual',daniel:'daniel_formal',ethan:'ethan_casual',hannah:'hannah_casual',james:'james_formal',kenji:'kenji_formal',leo:'leo_smart',mei:'mei_casual',mia:'mia_smart',noah:'noah_smart',priya:'priya_casual'
+}
+const roles:Look[]=['office','khanna','neha','rocky','golu','hr','sharma','bhola','reveal']
+const loader=new GLTFLoader()
+const sources=new Map<string,ReturnType<GLTFLoader['loadAsync']>>()
+function source(name:string){
+ let data=sources.get(name)
+ if(!data){
+  data=loader.loadAsync(import.meta.env.BASE_URL+'assets/cast/'+files[name]+'.glb?wardrobe=1')
+  sources.set(name,data)
+  data.catch(()=>sources.delete(name))
+ }
+ return data
+}
+export function loadPerson(id:number){return loadLook(roles[id]!)}
+export async function loadLook(look:Look){
+ const name=wardrobe[look][0]
+ // The two Rocketbox skeletons share their captured tracks across matching rigs.
+ const rig=['aisha','hannah','mei','mia','priya'].includes(name)?'aisha':'arjun'
+ const [body,bank,legs]=await Promise.all([source(name),source(rig),look==='run'?source('ethan'):undefined])
+ const shorts=legs?.scene.getObjectByName('Outfit_original')?.clone() as T.SkinnedMesh<T.BufferGeometry,T.MeshStandardMaterial>|undefined
+ const model=clone(body.scene)
+ const person=new Person(model,bank.animations,look)
+ dress(model,look,shorts)
+ if(look==='sharma')person.supportTray()
+ return person
 }
 
 export class Person {
@@ -26,7 +43,7 @@ export class Person {
   private readonly rest = new Map<T.Bone, T.Quaternion>()
   private elapsed = 0
 
-  constructor(model: T.Object3D, clips: T.AnimationClip[]) {
+  constructor(model: T.Object3D, clips: T.AnimationClip[],readonly look:Look) {
     this.root.add(model)
     this.mixer = new T.AnimationMixer(model)
     model.traverse(part => {
@@ -37,7 +54,15 @@ export class Person {
       }
     })
     for (const clip of clips) this.actions.set(clip.name, this.mixer.clipAction(clip))
-    this.update(0, 'Idle')
+    this.update(.1, 'Idle')
+  }
+
+  private readonly trayArm=new Map<T.Bone,T.Quaternion>()
+  supportTray(){
+    for(const key of ['RightShoulder','RightArm','RightForeArm','RightHand']){
+      const joint=this.bones.get(key)
+      if(joint)this.trayArm.set(joint,joint.quaternion.clone())
+    }
   }
 
   private morph(name: string, value: number) {
@@ -79,6 +104,7 @@ export class Person {
     action.timeScale = run ? 1.95 : motion === 'Walk' ? 1.28 : 1
     this.elapsed += dt
     this.mixer.update(dt)
+    for(const [joint,pose] of this.trayArm)joint.quaternion.copy(pose)
     const t = this.elapsed
     if (run) {
       const cycle = action.time / action.getClip().duration * Math.PI * 2

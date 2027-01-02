@@ -76,7 +76,7 @@ export function storyMode(root: HTMLElement, home: () => void) {
     }
     const face = panel.querySelector('canvas')!
     if (actor >= 0 && !task && !ending) {
-      release = portrait(face, actor, 'chapter')
+      release = portrait(face, id==='shares'||id==='promote'?8:actor, 'chapter')
     } else {
       face.remove()
       panel.classList.add('insert')

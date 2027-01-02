@@ -1,7 +1,7 @@
 export const cast = {
   arjun: ['Arjun Mishra', 0], khanna: ['Vikrant Khanna', 1], neha: ['Neha Iyer', 2],
   rocky: ['Rocky Bansal', 3], golu: ['Golu', 4], priya: ['Priya Malhotra', 5],
-  sharma: ['Sharma ji', -1], papa: ['Papa', -1], office: ['Synergix Solutions', -1],
+  sharma: ['Sharma ji', 6], papa: ['Papa', -1], office: ['Synergix Solutions', -1],
   screen: ['Project Garuda', -1], phone: ['Unknown number', -1], mail: ['Inbox', -1],
 } as const
 

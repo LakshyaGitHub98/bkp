@@ -4,7 +4,7 @@ export const chapters = ['72 ghante pehle','Somvaar · Kursi No. 14','Mangalvaar
   'Budhvaar · Gaddar','Guruvaar · Tu hi hai','Guruvaar · Neha Sethi']
 export const locations = {
   pantry:[1.6,3,'Pantry'], stage:[-1.6,8,'Team huddle'], desk:[1.6,11,'Desk 14'],
-  log:[-1.6,15,'Attendance'], reception:[1.6,1,'Reception'], hr:[1.6,24,'HR wing'],
+  log:[-1.6,15,'Attendance'], reception:[-1.6,1,'Reception'], hr:[1.6,24,'HR wing'],
   cabin:[-1.6,44,'Cabin'], terrace:[1.6,37,'Terrace lift'], server:[-1.6,30,'Server lift'],
   camera:[1.6,22.8,'Security'], exit:[-1.6,1,'Gate'],
 } as const

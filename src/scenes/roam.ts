@@ -2,7 +2,7 @@ import { dialogue, locations, staffChat } from '../content/night-shift'
 import type { NightShift } from '../core/night-shift'
 import { tower } from './tower'
 
-type Hooks = {narrating:()=>boolean; busy:()=>boolean; speaker:()=>string; arrived:()=>void; journal:()=>void}
+type Hooks = {finale:()=>import('./epilogue').Finale; narrating:()=>boolean; busy:()=>boolean; speaker:()=>string; arrived:()=>void; journal:()=>void}
 
 export async function roam(world:HTMLElement, game:NightShift, signal:AbortSignal, hooks:Hooks) {
   world.innerHTML=`<canvas aria-label="Synergix Tower"></canvas>
@@ -76,14 +76,14 @@ export async function roam(world:HTMLElement, game:NightShift, signal:AbortSigna
     const dt=Math.min(.1,(now-previous)/1000)
     previous=now
     const busy=hooks.busy()
-    world.classList.toggle('reading',busy)
+    world.classList.toggle('reading',busy||hooks.finale()!=='office')
     world.classList.toggle('speaking',hooks.narrating())
     const {x,z}=game
-    if (!busy) {
+    if (!busy && hooks.finale()==='office') {
       game.yaw+=dt*2*(held('KeyE')-held('KeyQ'))
       game.walk(dt,side+held('KeyD')-held('KeyA'),forward+held('KeyW')-held('KeyS'),sprint||keys.has('ShiftLeft'))
     } else reset()
-    const point=scene.draw(dt,game.x!==x||game.z!==z,hooks.speaker(),busy)
+    const point=scene.draw(dt,game.x!==x||game.z!==z,hooks.speaker(),busy,hooks.finale())
     const place=locations[game.task.place][2]
     const near=game.near
     pin.hidden=point.z>1 || Math.abs(point.x)>.85 || near

@@ -2,7 +2,28 @@
 
 The office, boardroom and props use project geometry. Typography uses system fonts.
 
-The six rigged human models in cast/ use the [Microsoft Rocketbox library](https://github.com/microsoft/Microsoft-Rocketbox) via [Avatar Studio's GLB exports](https://github.com/memoriesrohit/avatar-studio/tree/main/models). This edition keeps original outfits, reduces embedded textures, prunes unused meshes, samples animation tracks and retains nine facial shape keys. Walking uses the supplied motion capture. Sprinting and combat layer joint rotations on the captured poses.
+The fourteen rigged human models in cast/ use the [Microsoft Rocketbox library](https://github.com/microsoft/Microsoft-Rocketbox) via [Avatar Studio's GLB exports](https://github.com/memoriesrohit/avatar-studio/tree/main/models). This edition combines and recolours clothing meshes, adds original accessories and a hoodie prop, reduces embedded textures, prunes unused meshes, samples animation tracks and retains nine facial shape keys. Walking uses the supplied motion capture. Sprinting and combat layer joint rotations on the captured poses.
+
+## Model manifest
+
+| Role | Rocketbox head | Source GLB | Git blob ID |
+|---|---|---|---|
+| Arjun (all five outfits) | m025_head | [arjun_smart.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/arjun_smart.glb) | ff072e481798bc84a8e4b5f95cac23c9e86e3f68 |
+| Sharma ji (pantry and victory reveal) | m020_head | [daniel_formal.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/daniel_formal.glb) | 8ef0dab613030fef266fc6a19521298e6f4f246e |
+| Khanna | m005_head | [james_formal.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/james_formal.glb) | 4193e51d3d783a6cb109fe70c1951b4071818751 |
+| Rocky | m013_head | [leo_smart.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/leo_smart.glb) | 6afcf21d260eb379eeabbdbb13c2a4a10248bfc4 |
+| Neha | f014_head | [aisha_formal.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/aisha_formal.glb) | 1fde220aca28826ec08183c8bd680f84633223ca |
+| Priya HR | f006_head | [hannah_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/hannah_casual.glb) | e56f8d1ea659326e5652df6b3a7dd08aef5c3ece |
+| Golu | m011_head | [carlos_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/carlos_casual.glb) | 5bc9eaed86a50c256b55beb8d16216635710dddc |
+| Bhola and Arjun’s running shorts | m002_head | [ethan_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/ethan_casual.glb) | c91c29eb512d6b459547432de81937d42ef1132c |
+| Staff 01 | m007_head | [andre_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/andre_casual.glb) | a57449352255ecdf995c92310ae61a4439b618f8 |
+| Staff 02 | f003_head | [mei_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/mei_casual.glb) | 47230652f59a875e5c8e4113a2dcbc8a0c8b9cef |
+| Staff 03 | m008_head | [kenji_formal.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/kenji_formal.glb) | bebf307ff66941eb08c0d1d64f222818fb6cb1ce |
+| Staff 04 | f008_head | [priya_casual.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/priya_casual.glb) | defe171ce8c1918b007c9e3ae06b2ae39f31de4c |
+| Staff 05 | m003_head | [noah_smart.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/noah_smart.glb) | 510f197dc3822b0aab597ca83ddedd4af209071f |
+| Staff 06 | f005_head | [mia_smart.glb](https://raw.githubusercontent.com/memoriesrohit/avatar-studio/main/models/mia_smart.glb) | 3fb31dc5e5bb4535fb75ee5d888a60c524811685 |
+
+## Microsoft Rocketbox
 
 MIT License
 

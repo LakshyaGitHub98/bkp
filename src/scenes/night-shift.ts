@@ -10,6 +10,7 @@ import './night-shift.css'
 
 export function nightShift(root: HTMLElement, home:()=>void) {
   const live=!new URLSearchParams(location.search).has('legacy')
+  let finale:import('./epilogue').Finale='office'
   let narrating=false
   const subtitle=document.createElement('output')
   subtitle.className='subtitle'
@@ -95,6 +96,7 @@ export function nightShift(root: HTMLElement, home:()=>void) {
           return
         }
         const [who,text]=line
+        if(who==='Sharma' && finale==='run')finale='reveal'
         speaker=who
         subtitle.textContent=text
         subtitle.setAttribute('aria-label',who+' · '+text)
@@ -168,7 +170,7 @@ export function nightShift(root: HTMLElement, home:()=>void) {
     stopSound()
     score('office')
     void roam(world,game,signal,{
-      busy:()=>busy,narrating:()=>narrating,speaker:()=>speaker,
+      finale:()=>finale,busy:()=>busy,narrating:()=>narrating,speaker:()=>speaker,
       arrived:()=>{
         if (busy || narrating) return
         if (game.near) {
@@ -285,6 +287,7 @@ export function nightShift(root: HTMLElement, home:()=>void) {
     label.textContent= victory?'Victory':result==='walk'?'Walk Away':'Defeat'
     const finish=()=>{
       const buttons:[string,()=>void][]=[['Title',exit],['Replay choice',()=>{
+        finale='office'
         losses=0
         label.textContent=chapters[5]!
         challenge()
@@ -294,7 +297,9 @@ export function nightShift(root: HTMLElement, home:()=>void) {
     }
     say(endings[result]!,()=>{
       if (!victory) return finish()
+      if(live)finale='reveal'
       say(endings.chair!,()=>{
+        if(live)finale='run'
         label.textContent='Credits'
         say(endings.credits!,()=>{
           score('tension')

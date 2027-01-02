@@ -3,7 +3,7 @@ import { props, type KhannaFight } from '../core/khanna'
 import balance from '../content/balance.json'
 import { stage } from './stage'
 import { boardroom } from './boardroom'
-import { loadPerson } from './cast'
+import { loadLook, loadPerson } from './cast'
 import { officeProp } from './fight-props'
 
 const rules = balance.khanna
@@ -11,7 +11,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value))
 
 export async function greyboxArena(canvas: HTMLCanvasElement, rocky = false) {
   const [arjun, khanna, neha, internA, internB] = await Promise.all([
-    loadPerson(0), loadPerson(rocky ? 3 : 1), loadPerson(2), loadPerson(3), loadPerson(4),
+    loadPerson(0), loadPerson(rocky ? 3 : 1), loadPerson(2), loadLook('denim'), loadLook('golu'),
   ])
   const view = stage(canvas, 42, true)
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')

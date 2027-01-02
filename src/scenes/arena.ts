@@ -66,7 +66,7 @@ export async function createArena(
   function evidenceCast() {
     return [combat.evidence?.logs, combat.evidence?.recording].map((enabled, index) => {
       if (!enabled) return
-      const id = index === 0 ? 2 : 3
+      const id = index === 0 ? 2 : 4
       const friend = { person: undefined as typeof hero | undefined }
       void loadPerson(id).then(person => {
         if (disposed) return
